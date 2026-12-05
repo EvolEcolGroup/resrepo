@@ -24,9 +24,9 @@ data_dir_link <- function(link_dir, target_dir) {
 
   abs_data_path <- path_resrepo(link_dir)
   # if we have a directory with the same path as link_dir, remove it
-  # but first make sure that it is empty
+  # but first make sure that it is empty (including hidden files)
   if (dir.exists(abs_data_path)) {
-    if (length(list.files(abs_data_path)) != 0) {
+    if (length(list.files(abs_data_path, all.files = TRUE, no.. = TRUE)) != 0) {
       stop(
         "the data_dir ", abs_data_path, " already exists and is not empty!\n",
         "Before creating a link, move all files to the target_dir first."

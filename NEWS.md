@@ -66,6 +66,8 @@
 * fix `init_resrepo()`, `version_setup()`, `version_add()` and
   `version_relink()` leaving files untracked when the repository path contains
   regex metacharacters such as `(`, `[` or `+`
+* `data_dir_link()`: fix silently deleting directories that contain only hidden
+  files
 
 # resrepo 0.3.1
 
