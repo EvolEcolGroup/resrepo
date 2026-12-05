@@ -1,5 +1,8 @@
 # resrepo (development version)
 
+* new `version_doctor()` diagnoses data versioning problems (metadata,
+  `versions/`, data links, `.gitignore`, git hooks) without modifying the
+  repository and points to `version_relink()` or the right fix (#56)
 * `version_add()` now reports whether an existing version lives in `versions/`,
   `data/version_meta/`, or both, and suggests removing the old folder when it
   came from a deleted branch (#57)
