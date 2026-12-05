@@ -85,6 +85,8 @@
   data subdirectories
 * `init_resrepo()` refuses repositories that are already versioned, avoiding
   breaking `version_relink()` on a fresh clone
+* `find_git_root()`: fix looping until `PATH_MAX` when given a non-existent
+  directory
 
 # resrepo 0.3.1
 

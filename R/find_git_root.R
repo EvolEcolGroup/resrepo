@@ -12,6 +12,9 @@
 #' @export
 
 find_git_root <- function(path = ".") {
+  if (!dir.exists(path)) {
+    stop("The path ", path, " does not exist!")
+  }
   root_found <- FALSE
   while (!root_found) {
     current_files <- list.files(path, all.files = TRUE)

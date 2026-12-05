@@ -112,3 +112,12 @@ test_that("find_git_root refuses the source of the resrepo package", {
   # clean up
   fs::dir_delete(c(file.path(tempdir(), "named_repo"), src_dir))
 })
+
+test_that("find_git_root stops immediately on a non-existent path", {
+  missing_dir <- file.path(tempdir(), "resrepo_does_not_exist_12345")
+  # without an upfront check, normalizePath(file.path(path, "..")) looped
+  # ~1,300 times emitting warnings until hitting PATH_MAX
+  expect_no_warning(
+    expect_error(find_git_root(missing_dir), "does not exist")
+  )
+})
