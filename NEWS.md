@@ -76,6 +76,10 @@
 * install `post-commit` and `post-rewrite` git hooks so resolving merge
   conflicts on `*_in_use.meta`, rebasing version branches, and `git revert`
   keep data links in sync
+* `version_relink()`: fix retries after a failed relink on a clone, single
+  missing links, dangling `/versions` links, stale or old absolute links,
+  switching back to local `versions/`, and committing `.gitignore` on a
+  detached HEAD
 
 # resrepo 0.3.1
 

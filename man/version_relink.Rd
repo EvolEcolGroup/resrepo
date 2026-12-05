@@ -24,15 +24,16 @@ TRUE if the relink was successful
 \description{
 If a repository has been cloned, relinks the "versions" directory to the
 "data" directory according to the version metadata. If a user wishes to move
-the "versions" directory to a different location, this function will also
-update the links accordingly.
+the "versions" directory to a different location (or back to the root of the
+repository), or repair missing or stale links, this function updates the
+links and git hooks accordingly.
 }
 \details{
 Repositories versioned with older versions of resrepo ignore any file or
 directory called \code{versions} (the line \code{versions} in \code{.gitignore}):
 \code{version_relink()} replaces that line with \verb{/versions}, which ignores only
-the directory at the root, and commits \code{.gitignore} when that change can
-be committed on its own.
+the directory at the root, and commits \code{.gitignore} when on a branch and
+that change can be committed on its own.
 
 The versions in use (in \code{data/version_meta/raw_in_use.meta} and
 \code{intermediate_in_use.meta}) must be in the versions directory: if any is

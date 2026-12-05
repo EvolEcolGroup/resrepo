@@ -252,3 +252,92 @@ test_that("resources_path is named as given, without resolving links", {
   )
   fs::dir_delete(links_dir)
 })
+
+test_that("version_relink handles partial failures, stale links and local", {
+  base_dir <- file.path(tempdir(), "resrepo_relink_robust")
+  if (dir.exists(base_dir)) {
+    fs::dir_delete(base_dir)
+  }
+  ext1 <- file.path(base_dir, "ext1")
+  ext2 <- file.path(base_dir, "ext2")
+  orig <- file.path(base_dir, "orig")
+  cl <- file.path(base_dir, "clone")
+  dir.create(ext1, recursive = TRUE)
+  dir.create(ext2, recursive = TRUE)
+  dir.create(orig, recursive = TRUE)
+  withr::defer(fs::dir_delete(base_dir))
+
+  r_orig <- git2r::init(orig, branch = "main")
+  git2r::config(r_orig, user.name = "Test", user.email = "test@example.org")
+  withr::with_dir(orig, {
+    init_resrepo()
+    version_setup(quiet = TRUE, resources_path = ext1)
+    version_add(
+      intermediate_new_version = "v2",
+      intermediate_description = "v2", push = FALSE, quiet = TRUE
+    )
+  })
+  fs::dir_copy(file.path(ext1, "versions"), file.path(ext2, "versions"))
+  git2r::clone(orig, local_path = cl, branch = "v2", progress = FALSE)
+  git2r::config(git2r::repository(cl),
+    user.name = "Test", user.email = "test@example.org"
+  )
+
+  withr::with_dir(cl, {
+    # 1. partial failure (stray file in data/raw) must not leave /versions
+    # wedging retries
+    dir.create("data/raw", recursive = TRUE)
+    writeLines("stray", "data/raw/stray.txt")
+    expect_error(
+      version_relink(quiet = TRUE, resources_path = ext1),
+      "already exists and is not empty"
+    )
+    expect_false(fs::is_link("versions"))
+    fs::dir_delete("data/raw")
+    expect_true(version_relink(quiet = TRUE, resources_path = ext1))
+    expect_identical(get_versions_in_use()$intermediate, "v2")
+
+    # 2. single missing link is repaired cleanly
+    fs::link_delete("data/raw")
+    expect_true(version_relink(quiet = TRUE, resources_path = ext1))
+    expect_identical(get_versions_in_use()$raw, "starting")
+
+    # 3. stale / old absolute link is repaired when relocating to ext2
+    fs::link_delete("data/intermediate")
+    fs::link_create(
+      file.path(ext1, "versions/initial/intermediate"),
+      "data/intermediate"
+    )
+    expect_true(version_relink(quiet = TRUE, resources_path = ext2))
+    expect_identical(get_versions_in_use()$intermediate, "v2")
+
+    # 4. dangling /versions + missing data/raw is repaired cleanly
+    fs::dir_delete(ext2)
+    fs::link_delete("data/raw")
+    expect_true(version_relink(quiet = TRUE, resources_path = ext1))
+    expect_identical(get_versions_in_use()$raw, "starting")
+
+    # 5. switching back from external storage to local versions/ works
+    fs::link_delete("versions")
+    fs::dir_copy(file.path(ext1, "versions"), "versions")
+    expect_true(version_relink(quiet = TRUE, resources_path = NULL))
+    expect_identical(get_versions_in_use()$intermediate, "v2")
+
+    # 6. old .gitignore ('versions') is not committed on a detached HEAD
+    gi <- readLines(".gitignore")
+    gi[gi == "/versions"] <- "versions"
+    writeLines(gi, ".gitignore")
+    git2r::add(path = ".gitignore")
+    git2r::commit(message = "old gitignore")
+    head_sha <- git2r::sha(git2r::revparse_single(revision = "HEAD"))
+    git2r::checkout(git2r::commits(n = 1)[[1]])
+    expect_true(git2r::is_detached())
+    expect_message(
+      version_relink(quiet = TRUE, resources_path = NULL),
+      "please commit .gitignore"
+    )
+    expect_identical(
+      git2r::sha(git2r::revparse_single(revision = "HEAD")), head_sha
+    )
+  })
+})
