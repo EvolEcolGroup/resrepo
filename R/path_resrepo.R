@@ -33,15 +33,19 @@ path_resrepo <- function(path, version = NULL, check_exists = FALSE) {
     if (!version_exists(version)) {
       stop("Version ", version, " does not exist in 'versions'")
     }
-    # check that path starts with data
-    if (!grepl("^/data", path)) {
+    # check that path is data/ or inside data/ (with or without leading /)
+    if (!all(grepl("^/?data(/|$)", path))) {
       stop("version can only be specified for paths starting with /data")
     }
     # remove the data prefix (versions/<version>/ holds raw/ and
     # intermediate/ directly, without data/)
-    version_file_path <- stringr::str_remove(path, "^/data/")
-    # add the version prefix
-    path <- fs::path("versions", version, version_file_path)
+    version_file_path <- stringr::str_remove(path, "^/?data/?")
+    # add the version prefix (bare /data gives versions/<version>)
+    path <- ifelse(
+      nzchar(version_file_path),
+      as.character(fs::path("versions", version, version_file_path)),
+      as.character(fs::path("versions", version))
+    )
   }
 
   # add the resrepo path
@@ -54,10 +58,14 @@ path_resrepo <- function(path, version = NULL, check_exists = FALSE) {
     full_path
   )
 
-  # check it exists
+  # check it exists (every path in a vector must exist)
   if (check_exists) {
-    if (!any(dir.exists(full_path), file.exists(full_path))) {
-      stop("path ", path, " does not exist in this repository")
+    missing_paths <- !dir.exists(full_path) & !file.exists(full_path)
+    if (any(missing_paths)) {
+      stop(
+        "path ", paste(path[missing_paths], collapse = ", "),
+        " does not exist in this repository"
+      )
     }
   }
   return(full_path)

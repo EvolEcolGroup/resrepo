@@ -73,6 +73,24 @@ test_that("version argument", {
     path_resrepo("/d/r/original", version = "starting", check_exists = TRUE),
     path_resrepo("versions/starting/raw/original")
   )
+  # bare /data, missing leading slash, non-data prefixes, and vector
+  # check_exists
+  expect_equal(
+    path_resrepo("/data", version = "starting", check_exists = TRUE),
+    path_resrepo("versions/starting")
+  )
+  expect_equal(
+    path_resrepo("data/raw", version = "starting", check_exists = TRUE),
+    path_resrepo("versions/starting/raw")
+  )
+  expect_error(
+    path_resrepo("/data_extra/x", version = "starting"),
+    "starting with /data"
+  )
+  expect_error(
+    path_resrepo(c("README.md", "does_not_exist.txt"), check_exists = TRUE),
+    "does_not_exist.txt"
+  )
 })
 
 test_that("path_relative compares whole directory names", {

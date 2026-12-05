@@ -91,6 +91,9 @@
   new subdirectory
 * `knit_to_results()`: leave a pre-existing `<name>_files/` directory alone
   when knitting did not write to it
+* `path_resrepo()`: fix `version` matching non-data prefixes (e.g.
+  `/data_extra`), bare `/data`, paths without a leading `/`, and vector
+  `check_exists = TRUE`
 
 # resrepo 0.3.1
 
