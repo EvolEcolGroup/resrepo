@@ -1326,8 +1326,11 @@ test_that("version_setup handles missing dirs, gitignore and read-only data", {
     git2r::add(path = ".gitignore")
     git2r::commit(message = "ignore early")
     expect_warning(
-      expect_true(version_setup(quiet = TRUE)),
-      "already being ignored"
+      expect_warning(
+        expect_true(version_setup(quiet = TRUE)),
+        "data/raw is already being ignored"
+      ),
+      "data/intermediate is already being ignored"
     )
     expect_true(file.exists(".git/hooks/post-checkout"))
     expect_true(git_is_clean())
