@@ -1132,7 +1132,7 @@ test_that("version_add refuses invalid, colliding and historical names", {
         intermediate_new_version = "v2", git_branch = "v2_again",
         intermediate_description = "overwrite", push = FALSE
       ),
-      "already exists"
+      "already exists in 'data/version_meta/'"
     )
     v2_meta <- readLines(path_resrepo("data/version_meta/v2.meta"))
     expect_true(grepl("original v2", paste(v2_meta, collapse = " ")))
@@ -1373,6 +1373,85 @@ test_that("version_setup handles missing dirs, gitignore and read-only data", {
     Sys.chmod("data/raw/ro_sub", "555")
     expect_true(version_setup(quiet = TRUE))
     expect_identical(readLines("data/raw/ro_sub/data.csv"), "precious")
+    expect_true(git_is_clean())
+  })
+})
+
+test_that("version_add refuses reusing a name after deleting its branch", {
+  base_dir <- file.path(tempdir(), "resrepo_repeat_version")
+  if (dir.exists(base_dir)) {
+    fs::dir_delete(base_dir)
+  }
+  dir.create(base_dir)
+  withr::defer(fs::dir_delete(base_dir))
+
+  r <- git2r::init(base_dir, branch = "main")
+  git2r::config(r, user.name = "Test", user.email = "test@example.org")
+
+  withr::with_dir(base_dir, {
+    init_resrepo()
+    expect_true(version_setup(quiet = TRUE))
+
+    # add a new version v2 and write a marker file into it
+    expect_true(version_add(
+      intermediate_new_version = "v2",
+      intermediate_description = "first v2",
+      push = FALSE, quiet = TRUE
+    ))
+    writeLines("from first v2", path_resrepo("data/intermediate/marker.txt"))
+
+    # switch back to main and delete the v2 git branch; versions/v2 stays on
+    # disk while data/version_meta/v2.meta is not present on main
+    git2r::checkout(branch = "main")
+    update_links()
+    git2r::branch_delete(git2r::branches(flags = "local")[["v2"]])
+    expect_false("v2" %in% names(git2r::branches(flags = "local")))
+    expect_true(dir.exists(path_resrepo("versions/v2")))
+    expect_false(file.exists(path_resrepo("data/version_meta/v2.meta")))
+
+    # trying to reuse the name v2 fails and tells the user about versions/v2
+    expect_error(
+      version_add(
+        intermediate_new_version = "v2",
+        intermediate_description = "second v2",
+        push = FALSE, quiet = TRUE
+      ),
+      "version v2 already exists in 'versions/'.*remove 'versions/v2'"
+    )
+    # branch v2 was not recreated, HEAD stayed on main, and versions/v2 is
+    # untouched
+    expect_false("v2" %in% names(git2r::branches(flags = "local")))
+    expect_identical(git2r::repository_head()$name, "main")
+    expect_identical(dir(path_resrepo("versions/v2")), "intermediate")
+    expect_identical(
+      readLines(path_resrepo("versions/v2/intermediate/marker.txt")),
+      "from first v2"
+    )
+
+    # reusing the name as raw_new_version is also refused before creating
+    # any branch or directory for the intermediate version
+    expect_error(
+      version_add(
+        intermediate_new_version = "v3",
+        raw_new_version = "v2",
+        intermediate_description = "v3",
+        raw_description = "raw v2",
+        push = FALSE, quiet = TRUE
+      ),
+      "version v2 already exists in 'versions/'.*remove 'versions/v2'"
+    )
+    expect_false("v3" %in% names(git2r::branches(flags = "local")))
+    expect_false(dir.exists(path_resrepo("versions/v3")))
+
+    # once the user removes the old versions/v2 folder, reusing v2 succeeds
+    fs::dir_delete(path_resrepo("versions/v2"))
+    expect_true(version_add(
+      intermediate_new_version = "v2",
+      intermediate_description = "second v2",
+      push = FALSE, quiet = TRUE
+    ))
+    expect_identical(git2r::repository_head()$name, "v2")
+    expect_false(file.exists(path_resrepo("data/intermediate/marker.txt")))
     expect_true(git_is_clean())
   })
 })

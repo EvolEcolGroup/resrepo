@@ -164,17 +164,36 @@ version_add <- function(path = ".",
   # the new versions must not exist yet (copying onto an existing version
   # would nest the source inside it, and overwrite its meta file; a meta
   # file already tracked in data/version_meta/ also marks an existing version)
-  if (version_exists(intermediate_new_version) ||
-    file.exists(path_resrepo(paste0(
-      "data/version_meta/", intermediate_new_version, ".meta"
-    )))) { # nolint
-    stop("version ", intermediate_new_version, " already exists")
+  check_new_version_unused <- function(ver) {
+    in_versions <- version_exists(ver)
+    meta_rel <- paste0("data/version_meta/", ver, ".meta")
+    in_meta <- file.exists(path_resrepo(meta_rel))
+    if (in_versions && in_meta) {
+      stop(
+        "version ", ver,
+        " already exists in 'versions/' and 'data/version_meta/'; ",
+        "choose a different name"
+      )
+    }
+    if (in_versions) {
+      stop(
+        "version ", ver,
+        " already exists in 'versions/'; choose a different name, ",
+        "or remove 'versions/", ver,
+        "' first if it is from a deleted branch"
+      )
+    }
+    if (in_meta) {
+      stop(
+        "version ", ver,
+        " already exists in 'data/version_meta/' (", meta_rel,
+        "); choose a different name"
+      )
+    }
   }
-  if (create_raw && (version_exists(raw_new_version) ||
-    file.exists(path_resrepo(paste0(
-      "data/version_meta/", raw_new_version, ".meta"
-    ))))) { # nolint
-    stop("version ", raw_new_version, " already exists")
+  check_new_version_unused(intermediate_new_version)
+  if (create_raw) {
+    check_new_version_unused(raw_new_version)
   }
   # if no name for the git branch was given, use the same name as the version
   if (is.null(git_branch)) {

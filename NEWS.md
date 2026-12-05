@@ -1,5 +1,9 @@
 # resrepo (development version)
 
+* `version_add()` now reports whether an existing version lives in `versions/`,
+  `data/version_meta/`, or both, and suggests removing the old folder when it
+  came from a deleted branch (#57)
+
 # resrepo 0.3.2
 
 * `rmarkdown` is now imported rather than suggested, as `knit_to_results()`
