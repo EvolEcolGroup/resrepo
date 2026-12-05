@@ -180,8 +180,9 @@ version_setup_first <- function(quiet = FALSE, resources_path = NULL) {
     sep = "\n", useBytes = FALSE
   )
 
-  # add the meta files to git
-  git2r::add(path = path_resrepo("data/version_meta"))
+  # add the meta files to git (relative to the repository root, so paths
+  # with regex metacharacters like parentheses or brackets work)
+  git2r::add(path = "data/version_meta")
   # commit to the repository to remove the data from the current branch
   git2r::commit(message = "Move data to versions", all = TRUE)
   data_dir_ignore("data/raw")

@@ -92,7 +92,8 @@ fix_versions_ignore <- function(quiet = FALSE) {
   gitignore_lines[gitignore_lines == "versions"] <- "/versions"
   writeLines(gitignore_lines, gitignore)
   if (can_commit) {
-    git2r::add(path = gitignore)
+    # relative to the repository root, so paths with regex metacharacters work
+    git2r::add(path = ".gitignore")
     git2r::commit(message = "Ignore only the versions directory at the root")
     if (!quiet) {
       message(

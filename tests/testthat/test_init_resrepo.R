@@ -92,3 +92,32 @@ test_that("init_resrepo works on the repository at path", {
   expect_true(file.exists(file.path(other_dir, "code", "README.md")))
   fs::dir_delete(other_dir)
 })
+
+test_that("repositories whose path has regex metacharacters commit cleanly", {
+  # git2r::add() strips the repository prefix from absolute paths with an
+  # unescaped regex, so passing path_resrepo() left files untracked when the
+  # folder name held parentheses, brackets or "+"
+  special_dir <- file.path(tempdir(), "resrepo (test) [1]+a")
+  if (dir.exists(special_dir)) {
+    fs::dir_delete(special_dir)
+  }
+  dir.create(special_dir)
+  withr::defer(fs::dir_delete(special_dir))
+  special_repo <- git2r::init(special_dir, branch = "main")
+  git2r::config(special_repo,
+    user.name = "Test",
+    user.email = "test@example.org"
+  )
+  withr::with_dir(special_dir, {
+    expect_true(init_resrepo())
+    expect_true(git_is_clean())
+    expect_true(version_setup(quiet = TRUE))
+    expect_true(git_is_clean())
+    expect_true(version_add(
+      intermediate_new_version = "v2",
+      intermediate_description = "test",
+      push = FALSE, quiet = TRUE
+    ))
+    expect_true(git_is_clean())
+  })
+})

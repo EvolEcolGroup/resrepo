@@ -103,8 +103,10 @@ init_resrepo <- function(path = ".") {
   dir.create(path_resrepo("/data/raw/original"), showWarnings = FALSE)
   if (all(copy_results)) {
     # commit initial repository, with only the files created or changed
-    # (without any commits version_setup will give an error)
-    git2r::add(path = path_resrepo(changed_files))
+    # (without any commits version_setup will give an error); pass paths
+    # relative to the repository root, as git2r::add() strips the workdir
+    # prefix from absolute paths with an unescaped regular expression
+    git2r::add(path = changed_files)
     # commit, unless there is nothing new (e.g. a second call)
     if (length(git2r::status(untracked = FALSE)$staged) > 0) {
       git2r::commit(message = "Initialise resrepo")

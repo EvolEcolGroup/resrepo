@@ -63,6 +63,9 @@
   directory); `path` in `version_add()` is deprecated (it was ignored)
 * `knit_to_results()` moves the output of any format (e.g. `.pptx`, `.rtf`),
   and the `.tex` of `keep_tex`
+* fix `init_resrepo()`, `version_setup()`, `version_add()` and
+  `version_relink()` leaving files untracked when the repository path contains
+  regex metacharacters such as `(`, `[` or `+`
 
 # resrepo 0.3.1
 

@@ -298,8 +298,9 @@ version_add <- function(path = ".",
     sep = "\n", useBytes = FALSE
   )
 
-  # 5. commit the meta files
-  git2r::add(path = path_resrepo("data/version_meta/*"))
+  # 5. commit the meta files (relative to the repository root, so paths
+  # with regex metacharacters like parentheses or brackets work)
+  git2r::add(path = "data/version_meta")
   commit_message <- paste("Add version", intermediate_new_version)
   if (create_raw) {
     commit_message <- paste(commit_message, "and", raw_new_version)
