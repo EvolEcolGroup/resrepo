@@ -2,6 +2,16 @@
 
 <!-- Add new entries at the top of progress.md, under its title. Never rewrite old entries. -->
 
+## 2026-12-05 (laptopX1gen14): released 0.3.2 on main, dev bumped to 0.3.2.9000
+
+- **Done:** merged PR #64 (`codereview` -> `dev`), merged `dev` into `main`
+  and bumped `main` to `0.3.2` (updating `NEWS.md`), then merged `main` back
+  into `dev` and bumped `dev` to `0.3.2.9000`.
+- **Where:** `main` (`0.3.2`, pushed) and `dev` (`0.3.2.9000`, pushed).
+- **Decisions:** merge to `main` as `0.3.2` and bump `dev` to `0.3.2.9000`
+  (Andrea, 5 Dec).
+- **Notes changed:** `summary.md`, `handover.md`, `progress.md`.
+
 ## 2026-12-05 (laptopX1gen14): PR #64 opened, CI sped up and passing across OSes
 
 - **Done:** sped up all four GitHub Actions workflows (`MAKEFLAGS=-j2`,

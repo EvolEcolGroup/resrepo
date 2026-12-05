@@ -1,4 +1,4 @@
-# resrepo (development version)
+# resrepo 0.3.2
 
 * `rmarkdown` is now imported rather than suggested, as `knit_to_results()`
   and `create_rmd()` need it
