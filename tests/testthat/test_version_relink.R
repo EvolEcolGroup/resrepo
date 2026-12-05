@@ -352,5 +352,15 @@ test_that("version_relink handles partial failures, stale links and local", {
     expect_identical(
       git2r::sha(git2r::revparse_single(revision = "HEAD")), head_sha
     )
+
+    # 7. without git user.name/email configured, fix_versions_ignore() leaves
+    # .gitignore for the user instead of failing on default_signature()
+    git2r::checkout(branch = "v2", force = TRUE)
+    git2r::config(git2r::repository(cl), user.name = "", user.email = "")
+    expect_message(
+      expect_true(version_relink(quiet = TRUE, resources_path = NULL)),
+      "please commit .gitignore"
+    )
+    expect_true("/versions" %in% readLines(".gitignore"))
   })
 })

@@ -79,7 +79,7 @@
 * `version_relink()`: fix retries after a failed relink on a clone, single
   missing links, dangling `/versions` links, stale or old absolute links,
   switching back to local `versions/`, and committing `.gitignore` on a
-  detached HEAD
+  detached HEAD or without a configured git user identity
 * `version_setup()`: check `data/raw` and `data/intermediate` exist upfront,
   handle missing `.gitignore`, pre-ignored data directories, and read-only raw
   data subdirectories

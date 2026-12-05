@@ -828,10 +828,15 @@ test_that("clone a versioned repo", {
   if (!dir.exists(directory_penguins)) dir.create(directory_penguins)
 
   # clone the penguin repository (public)
-  git2r::clone("https://github.com/EvolEcolGroup/resrepo_penguins",
+  cloned_penguins <- git2r::clone(
+    "https://github.com/EvolEcolGroup/resrepo_penguins",
     local_path = directory_penguins,
     branch = "test_intermediate_description4",
     progress = FALSE
+  )
+  git2r::config(cloned_penguins,
+    user.name = "Test",
+    user.email = "test@example.org"
   )
 
   withr::local_dir(as.character(directory_penguins))

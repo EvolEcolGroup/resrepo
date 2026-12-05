@@ -77,10 +77,16 @@ fix_versions_ignore <- function(quiet = FALSE) {
   if (!"versions" %in% gitignore_lines) {
     return(invisible(FALSE))
   }
-  # check that the commit would hold only this change: on a branch (not
-  # detached HEAD), nothing staged, and no other change to .gitignore
+  # check that the commit would hold only this change: a git user identity is
+  # configured, on a branch (not detached HEAD), nothing staged, and no other
+  # change to .gitignore
   git_status <- git2r::status()
-  can_commit <- !git2r::is_detached() &&
+  has_signature <- !is.null(tryCatch(
+    git2r::default_signature(),
+    error = function(e) NULL
+  ))
+  can_commit <- has_signature &&
+    !git2r::is_detached() &&
     length(git_status$staged) == 0 &&
     !".gitignore" %in% unlist(git_status$unstaged)
   # replace the line
