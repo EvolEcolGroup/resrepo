@@ -164,4 +164,8 @@ test_that("the create_rmd() template knits outside RStudio", {
   expect_true(file.exists(
     path_resrepo("data/intermediate/plots/renv_s01_template.json")
   ))
+  # create_rmd() creates missing parent directories (it used to fail with
+  # "Not a directory" when the subfolder did not exist yet)
+  expect_no_warning(create_rmd("code/new_sub/deep/s02_nested"))
+  expect_true(file.exists(path_resrepo("code/new_sub/deep/s02_nested.Rmd")))
 })

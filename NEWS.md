@@ -87,6 +87,8 @@
   breaking `version_relink()` on a fresh clone
 * `find_git_root()`: fix looping until `PATH_MAX` when given a non-existent
   directory
+* `create_rmd()`: create missing parent directories when `filename` is in a
+  new subdirectory
 
 # resrepo 0.3.1
 
