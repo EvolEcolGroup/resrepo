@@ -89,6 +89,8 @@
   directory
 * `create_rmd()`: create missing parent directories when `filename` is in a
   new subdirectory
+* `knit_to_results()`: leave a pre-existing `<name>_files/` directory alone
+  when knitting did not write to it
 
 # resrepo 0.3.1
 

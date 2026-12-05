@@ -134,6 +134,24 @@ test_that("knit_to_results moves the output of any format", {
   expect_setequal(
     list.files(file.path(example_dir, "code")), c("letter.Rmd", "letter.tex")
   )
+  # a pre-existing <name>_files directory that knitting does not write to is
+  # left where it is (it used to be moved to results/ and deleted from code/)
+  writeLines(
+    c("---", "title: Notes", "output: md_document", "---", "Hi."),
+    file.path(example_dir, "code", "notes.Rmd")
+  )
+  user_files_dir <- file.path(example_dir, "code", "notes_files")
+  dir.create(user_files_dir)
+  writeLines("my notes", file.path(user_files_dir, "notes.txt"))
+  withr::with_dir(example_dir, {
+    suppressMessages(capture.output(
+      knit_to_results("code/notes.Rmd", encoding = "UTF-8")
+    ))
+  })
+  expect_true(file.exists(file.path(user_files_dir, "notes.txt")))
+  expect_false(dir.exists(
+    file.path(example_dir, "results", "notes", "notes_files")
+  ))
   fs::dir_delete(example_dir)
 })
 

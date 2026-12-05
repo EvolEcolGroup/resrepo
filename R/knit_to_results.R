@@ -75,13 +75,24 @@ knit_to_results <- function(input_file, encoding, envir = parent.frame(),
   ## times, to tell the files it writes from the user's files with the same
   ## names (comparing times with the start of the knitting would depend on
   ## the clock and on how finely the file system stores times)
-  files_before <- list.files(
-    unique(c(dirname(input_file), getwd())),
-    full.names = TRUE
-  )
+  watch_dirs <- unique(c(dirname(input_file), getwd()))
+  files_before <- list.files(watch_dirs, full.names = TRUE)
   mtimes_before <- stats::setNames(
     file.mtime(files_before),
     normalizePath(files_before, winslash = "/")
+  )
+  # also snapshot files inside any pre-existing *_files folders so a user's
+  # <name>_files directory that knitting did not write to is left alone
+  files_dirs_before <- files_before[
+    dir.exists(files_before) & endsWith(files_before, "_files")
+  ]
+  nested_before <- list.files(
+    files_dirs_before,
+    full.names = TRUE, recursive = TRUE, all.files = TRUE
+  )
+  nested_mtimes_before <- stats::setNames(
+    file.mtime(nested_before),
+    normalizePath(nested_before, winslash = "/")
   )
   output_path <- rmarkdown::render(
     input = input_file,
@@ -161,11 +172,30 @@ knit_to_results <- function(input_file, encoding, envir = parent.frame(),
   ))
   # if no match, cur_folder is just an empty character vector
   if (length(cur_folder) != 0) {
-    ## can't just rename a folder (in windows) so we'll copy and delete instead
-    base::file.copy(cur_folder, new_dir,
-      recursive = TRUE
-    ) # copies files to results
-    fs::file_delete(cur_folder) # deletes originals
+    # only move <name>_files if this knitting created it or wrote/changed
+    # files inside it
+    cur_folder_norm <- normalizePath(cur_folder, winslash = "/")
+    folder_existed <- cur_folder_norm %in% names(mtimes_before)
+    folder_written <- !folder_existed
+    if (folder_existed) {
+      nested_after <- list.files(
+        cur_folder,
+        full.names = TRUE, recursive = TRUE, all.files = TRUE
+      )
+      nested_after_norm <- normalizePath(nested_after, winslash = "/")
+      folder_written <- any(
+        !nested_after_norm %in% names(nested_mtimes_before) |
+          file.mtime(nested_after_norm) !=
+            nested_mtimes_before[nested_after_norm]
+      )
+    }
+    if (folder_written) {
+      ## can't just rename a folder (in windows) so copy and delete instead
+      base::file.copy(cur_folder, new_dir,
+        recursive = TRUE
+      ) # copies files to results
+      fs::file_delete(cur_folder) # deletes originals
+    }
   }
 
   # rename the md file to README for GitHub display
