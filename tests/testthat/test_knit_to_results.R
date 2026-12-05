@@ -143,6 +143,14 @@ test_that("knit_to_results moves the output of any format", {
   user_files_dir <- file.path(example_dir, "code", "notes_files")
   dir.create(user_files_dir)
   writeLines("my notes", file.path(user_files_dir, "notes.txt"))
+  if (.Platform$OS.type != "windows") {
+    # a broken symlink inside a pre-existing _files folder gives NA mtime and
+    # used to crash with "missing value where TRUE/FALSE needed"
+    fs::link_create(
+      file.path(example_dir, "missing_target"),
+      file.path(user_files_dir, "broken_link")
+    )
+  }
   withr::with_dir(example_dir, {
     suppressMessages(capture.output(
       knit_to_results("code/notes.Rmd", encoding = "UTF-8")

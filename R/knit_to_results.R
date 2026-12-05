@@ -92,7 +92,7 @@ knit_to_results <- function(input_file, encoding, envir = parent.frame(),
   )
   nested_mtimes_before <- stats::setNames(
     file.mtime(nested_before),
-    normalizePath(nested_before, winslash = "/")
+    normalizePath(nested_before, winslash = "/", mustWork = FALSE)
   )
   output_path <- rmarkdown::render(
     input = input_file,
@@ -182,11 +182,15 @@ knit_to_results <- function(input_file, encoding, envir = parent.frame(),
         cur_folder,
         full.names = TRUE, recursive = TRUE, all.files = TRUE
       )
-      nested_after_norm <- normalizePath(nested_after, winslash = "/")
+      nested_after_norm <- normalizePath(
+        nested_after,
+        winslash = "/", mustWork = FALSE
+      )
       folder_written <- any(
         !nested_after_norm %in% names(nested_mtimes_before) |
           file.mtime(nested_after_norm) !=
-            nested_mtimes_before[nested_after_norm]
+            nested_mtimes_before[nested_after_norm],
+        na.rm = TRUE
       )
     }
     if (folder_written) {
