@@ -1199,3 +1199,86 @@ test_that("git hooks handle CRLF, missing subdirs, file checkouts, worktrees", {
     ), 0L))
   })
 })
+
+test_that("post-commit and post-rewrite hooks keep links synced", {
+  skip_on_os("windows")
+  skip_if(Sys.which("git") == "")
+  h_dir <- file.path(tempdir(), "resrepo_hook_sync")
+  if (dir.exists(h_dir)) {
+    fs::dir_delete(h_dir)
+  }
+  dir.create(h_dir)
+  withr::defer(fs::dir_delete(h_dir))
+  h_repo <- git2r::init(h_dir, branch = "main")
+  git2r::config(h_repo, user.name = "Test", user.email = "test@example.org")
+  withr::with_dir(h_dir, {
+    init_resrepo()
+    version_setup(quiet = TRUE)
+    # 1. merge conflict on intermediate_in_use.meta: resolving and committing
+    # triggers post-commit, updating data/intermediate to v2
+    version_add(
+      intermediate_new_version = "v1",
+      intermediate_description = "v1", push = FALSE, quiet = TRUE
+    )
+    system2("git", c("checkout", "main"), stdout = FALSE, stderr = FALSE)
+    version_add(
+      intermediate_new_version = "v2",
+      intermediate_description = "v2", push = FALSE, quiet = TRUE
+    )
+    system2("git", c("checkout", "main"), stdout = FALSE, stderr = FALSE)
+    system2("git", c("merge", "v1"), stdout = FALSE, stderr = FALSE)
+    # merging v2 conflicts on intermediate_in_use.meta
+    system2("git", c("merge", "v2"), stdout = FALSE, stderr = FALSE)
+    writeLines("v2", "data/version_meta/intermediate_in_use.meta")
+    system2("git", c("add", "data/version_meta/intermediate_in_use.meta"),
+      stdout = FALSE, stderr = FALSE
+    )
+    expect_identical(
+      system2("git", c("commit", "-m", shQuote("Resolve choosing v2")),
+        stdout = FALSE, stderr = FALSE
+      ),
+      0L
+    )
+    expect_identical(get_versions_in_use()$intermediate, "v2")
+    # 2. rebasing a version branch onto updated main triggers post-rewrite
+    version_add(
+      intermediate_new_version = "v3",
+      intermediate_description = "v3", push = FALSE, quiet = TRUE
+    )
+    system2("git", c("checkout", "main"), stdout = FALSE, stderr = FALSE)
+    writeLines("x <- 1", "code/main_edit.R")
+    system2("git", c("add", "code/main_edit.R"), stdout = FALSE, stderr = FALSE)
+    system2("git", c("commit", "-m", shQuote("Main edit")),
+      stdout = FALSE, stderr = FALSE
+    )
+    system2("git", c("checkout", "v3"), stdout = FALSE, stderr = FALSE)
+    expect_identical(
+      system2("git", c("rebase", "main"), stdout = FALSE, stderr = FALSE),
+      0L
+    )
+    expect_identical(get_versions_in_use()$intermediate, "v3")
+    # 3. git revert of a version_add commit triggers post-commit
+    expect_identical(
+      system2("git", c("revert", "--no-edit", "HEAD"),
+        stdout = FALSE, stderr = FALSE
+      ),
+      0L
+    )
+    expect_identical(get_versions_in_use()$intermediate, "v2")
+    # 4. ordinary code commit is silent and works without versions/ mounted
+    versions_bak <- file.path(tempdir(), "resrepo_hook_sync_bak")
+    if (dir.exists(versions_bak)) {
+      fs::dir_delete(versions_bak)
+    }
+    withr::defer(if (dir.exists(versions_bak)) fs::dir_delete(versions_bak))
+    fs::file_move("versions", versions_bak)
+    writeLines("y <- 2", "code/code_only.R")
+    system2("git", c("add", "code/code_only.R"), stdout = FALSE, stderr = FALSE)
+    out <- system2("git", c("commit", "-m", shQuote("Code only")),
+      stdout = TRUE, stderr = TRUE
+    )
+    expect_null(attr(out, "status"))
+    expect_false(any(grepl("Links updated", out, fixed = TRUE)))
+    fs::file_move(versions_bak, "versions")
+  })
+})

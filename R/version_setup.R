@@ -259,11 +259,11 @@ resources_versions_path <- function(resources_path) {
 
 #' Install the git hooks that keep the data links up to date
 #'
-#' Copies resrepo's `post-checkout` and `post-merge` hooks to the directory
-#' where git looks for hooks (found with `git rev-parse --git-path hooks`, so
-#' that worktrees, submodules and `core.hooksPath` work). A different hook
-#' already there (e.g. from git-lfs) is kept as `<hook>.local`, which
-#' resrepo's hook runs first.
+#' Copies resrepo's `post-checkout`, `post-merge`, `post-commit` and
+#' `post-rewrite` hooks to the directory where git looks for hooks (found with
+#' `git rev-parse --git-path hooks`, so that worktrees, submodules and
+#' `core.hooksPath` work). A different hook already there (e.g. from git-lfs)
+#' is kept as `<hook>.local`, which resrepo's hook runs first.
 #'
 #' @returns NULL, invisibly
 #' @keywords internal
@@ -285,7 +285,8 @@ add_git_hooks <- function() {
     )
   }
   dir.create(hooks_dir, recursive = TRUE, showWarnings = FALSE)
-  for (hook in c("post-checkout", "post-merge")) {
+  for (hook in c("post-checkout", "post-merge", "post-commit",
+                 "post-rewrite")) {
     hook_path <- file.path(hooks_dir, hook)
     # keep a hook installed by another tool, which resrepo's hook will run
     if (file.exists(hook_path) && !is_resrepo_hook(hook_path)) {

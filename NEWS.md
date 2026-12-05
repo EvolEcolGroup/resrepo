@@ -73,6 +73,9 @@
 * git hooks: fix CRLF line endings in `*_in_use.meta`, verify `raw/` and
   `intermediate/` subdirectories exist, skip file checkouts (`git checkout --`),
   and let `git worktree add` succeed before `version_relink()`
+* install `post-commit` and `post-rewrite` git hooks so resolving merge
+  conflicts on `*_in_use.meta`, rebasing version branches, and `git revert`
+  keep data links in sync
 
 # resrepo 0.3.1
 
