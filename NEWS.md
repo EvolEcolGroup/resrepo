@@ -83,6 +83,8 @@
 * `version_setup()`: check `data/raw` and `data/intermediate` exist upfront,
   handle missing `.gitignore`, pre-ignored data directories, and read-only raw
   data subdirectories
+* `init_resrepo()` refuses repositories that are already versioned, avoiding
+  breaking `version_relink()` on a fresh clone
 
 # resrepo 0.3.1
 

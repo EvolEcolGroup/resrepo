@@ -24,4 +24,8 @@ are missing are appended to the existing \code{.gitignore}. Only the files
 that \code{init_resrepo()} created or changed are committed, so that other
 files (data, secrets, work in progress) are left as they were; a
 \code{.gitignore} that had uncommitted changes is left for the user to commit.
+Calling \code{init_resrepo()} on a repository that is already versioned (has
+\verb{data/version_meta/}) stops with an error, to avoid creating real \code{data/raw}
+and \code{data/intermediate} directories on a fresh clone before
+\code{\link[=version_relink]{version_relink()}}.
 }

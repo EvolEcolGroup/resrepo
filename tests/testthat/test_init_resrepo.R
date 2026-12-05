@@ -121,3 +121,28 @@ test_that("repositories whose path has regex metacharacters commit cleanly", {
     expect_true(git_is_clean())
   })
 })
+
+test_that("init_resrepo refuses an already-versioned repository", {
+  base_dir <- file.path(tempdir(), "resrepo_reinit_ver")
+  if (dir.exists(base_dir)) {
+    fs::dir_delete(base_dir)
+  }
+  orig <- file.path(base_dir, "orig")
+  cl <- file.path(base_dir, "clone")
+  dir.create(orig, recursive = TRUE)
+  withr::defer(fs::dir_delete(base_dir))
+  r <- git2r::init(orig, branch = "main")
+  git2r::config(r, user.name = "Test", user.email = "test@example.org")
+  withr::with_dir(orig, {
+    init_resrepo()
+    version_setup(quiet = TRUE)
+    expect_error(init_resrepo(), "already versioned")
+  })
+  # on a fresh clone, refusing init_resrepo() leaves version_relink() working
+  git2r::clone(orig, local_path = cl, branch = "main", progress = FALSE)
+  withr::with_dir(cl, {
+    expect_error(init_resrepo(), "already versioned")
+    expect_false(dir.exists("data/raw"))
+    expect_true(version_relink(quiet = TRUE, resources_path = orig))
+  })
+})

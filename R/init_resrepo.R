@@ -9,6 +9,10 @@
 #' that `init_resrepo()` created or changed are committed, so that other
 #' files (data, secrets, work in progress) are left as they were; a
 #' `.gitignore` that had uncommitted changes is left for the user to commit.
+#' Calling `init_resrepo()` on a repository that is already versioned (has
+#' `data/version_meta/`) stops with an error, to avoid creating real `data/raw`
+#' and `data/intermediate` directories on a fresh clone before
+#' [version_relink()].
 #'
 #' @param path the path of the git repository to initialise (or of a
 #'   directory inside it); by default, the working directory
@@ -26,6 +30,15 @@ init_resrepo <- function(path = ".") {
   old_wd <- setwd(path)
   on.exit(setwd(old_wd), add = TRUE)
   git_root <- find_git_root()
+  # do not run on a repository that is already versioned: on a fresh clone
+  # this would create real data/raw and data/intermediate directories and
+  # break version_relink()
+  if (fs::file_exists(path_resrepo("data/version_meta/"))) {
+    stop(
+      "This repository is already versioned; if you cloned it, use ",
+      "version_relink() to link your data"
+    )
+  }
   # the commit must hold only what init_resrepo() creates: stop if other
   # changes are staged already
   if (length(git2r::status(untracked = FALSE)$staged) > 0) {
