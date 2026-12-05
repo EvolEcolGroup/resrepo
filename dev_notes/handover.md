@@ -1,6 +1,6 @@
 # resrepo: handover
 
-Updated 2026-11-18 (laptopX1). For the next session: read this and
+Updated 2026-12-05 (laptopX1gen14). For the next session: read this and
 `summary.md` first. History is in `progress.md`; the review is in
 `code_review_2026-11.md`.
 
@@ -8,35 +8,35 @@ Updated 2026-11-18 (laptopX1). For the next session: read this and
 
 | branch | purpose | base | pushed | merged |
 |---|---|---|---|---|
-| `codereview` | Nov 2026 code review: 22 fixes, 14 commits for the 12 decisions, 10 corrections, the report and these notes | `dev` (`df64f6d`) | yes (no PR, at Andrea's request) | no |
+| `codereview` | Nov–Dec 2026 code review + stress-testing fixes: 22 review fixes, 14 decision commits, 10 Nov corrections, 15 Dec stress-testing fixes/corrections, report and notes | `dev` (`df64f6d`) | partial (last 17 commits local, not yet pushed) | no |
 | `fix_knit_subdir` | fix for #62, merged into `dev` as PR #63 | `dev` | yes | yes (#63); can be deleted |
 
 ## Next tasks
 
-### 1. **P1** [review] Review the commits on `codereview`
+### 1. **P1** [review] Push and review the commits on `codereview`
 
-- **Branch:** `codereview` (pushed).
+- **Branch:** `codereview` (17 commits ahead of `origin/codereview`; push when ready).
 - **Read first:** `dev_notes/code_review_2026-11.md`: "Changes in behaviour
-  to check before merging", then "Fixes by area" (review fixes, "Decisions
-  implemented", "Corrections of the decision commits"), and "Decisions
-  taken" for the reasoning.
+  to check before merging", then "Fixes by area" (including "Stress-testing
+  fixes (December 2026)").
 - **Do:** Andrea ticks each commit (`[x]` plus initials), or rejects it with
   `git revert <hash>` (never rebase or amend: the report refers to hashes).
-- **Check:** `TMPDIR=/media/andrea/annex/tmp/claude/resrepo/rtmp NOT_CRAN=true Rscript -e 'devtools::test()'`
-  (needs network: one test clones from GitHub; and git on the command
-  line, for the hooks).
+- **Check:** `TMPDIR=~/project_temp/claude/resrepo/rtmp NOT_CRAN=true Rscript -e 'devtools::test()'`
+  (needs network for the GitHub clone test, git on the command line for the
+  hooks, and LaTeX/`pdflatex` for the 4 PDF-knitting tests).
 - **Done when:** every box is ticked or reverted.
 
 ### 2. **P1** [decide] Run CI on `codereview` before merging
 
 - **Why:** the workflows run only on pushes to `main`/`dev` and on PRs into
-  them, so pushing `codereview` ran nothing. The windows-latest job checks
+  them, so pushing `codereview` runs nothing. The windows-latest job checks
   what could not be tested locally: `b564e56` relies on `fs::path_real()`
-  resolving junctions; links on Windows stay absolute (`a57dea6`); the hooks
-  (`8ccdc9d`, `80d7872`) run under Git Bash. Two new tests are skipped on
-  Windows (moving a repository, and the hooks test).
-- **Options:** a PR into `dev` (Andrea asked for no PR for now), or add
-  `workflow_dispatch:` to `R-CMD-check.yaml` and run it with
+  resolving junctions; links on Windows stay absolute (`a57dea6`); all four
+  hooks (`post-checkout`, `post-merge`, `post-commit`, `post-rewrite`) run
+  under Git Bash. CI also runs the 4 PDF-knitting tests (no `pdflatex` on
+  `laptopX1gen14`).
+- **Options:** a PR into `dev`, or add `workflow_dispatch:` to
+  `R-CMD-check.yaml` and run it with
   `gh workflow run R-CMD-check.yaml --ref codereview`.
 - **Done when:** R-CMD-check passes on all OSes for the branch.
 

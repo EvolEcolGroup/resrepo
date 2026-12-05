@@ -2,6 +2,25 @@
 
 <!-- Add new entries at the top of progress.md, under its title. Never rewrite old entries. -->
 
+## 2026-12-05 (laptopX1gen14): stress-testing fixes on codereview
+
+- **Done:** adversarially tested `codereview` (`f3b2554`) across git
+  workflows, relinking, hooks, special paths/names and failure recovery;
+  fixed all 12 findings in one commit each (`5c8537d`..`f1fa93c`, plus test
+  warning fix `aceb15d`). A separate verifying agent confirmed all tests
+  fail before and pass after, and caught 2 edge cases fixed in `566f7b5`
+  and `0e8bb78` (verified fail-before / pass-after too).
+- **Where:** `codereview`, `5c8537d`..`0e8bb78` (local, 15 code commits
+  ahead of `origin/codereview`).
+- **Result:** 249 test expectations pass, 0 failures, 0 lints (the 4
+  existing PDF-knitting tests need `pdflatex`, not installed here). Worst
+  bugs fixed: silent link desync after merge conflicts/rebases/reverts
+  (`72140e8`), wedged/broken `version_relink()` states (`50924b8`), hidden
+  file deletion in `data_dir_link()` (`b465d81`), untracked files in paths
+  with `(`, `[` or `+` (`5c8537d`), and repo lock on `.v2` (`3867317`).
+- **Decisions:** expand `codereview` and fix all findings (Andrea, 5 Dec).
+- **Notes changed:** `code_review_2026-11.md`, `summary.md`, `handover.md`.
+
 ## 2026-11-18 (laptopX1): the 12 decisions implemented
 
 - **Done:** implemented Andrea's 12 decisions (the recommended options;
