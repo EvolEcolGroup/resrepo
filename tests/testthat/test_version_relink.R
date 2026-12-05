@@ -294,6 +294,14 @@ test_that("version_relink handles partial failures, stale links and local", {
     )
     expect_false(fs::is_link("versions"))
     fs::dir_delete("data/raw")
+    # a regular file at data/raw is also rejected before modifying /versions
+    writeLines("not a dir", "data/raw")
+    expect_error(
+      version_relink(quiet = TRUE, resources_path = ext1),
+      "is a file"
+    )
+    expect_false(fs::is_link("versions"))
+    fs::file_delete("data/raw")
     expect_true(version_relink(quiet = TRUE, resources_path = ext1))
     expect_identical(get_versions_in_use()$intermediate, "v2")
 
@@ -311,8 +319,13 @@ test_that("version_relink handles partial failures, stale links and local", {
     expect_true(version_relink(quiet = TRUE, resources_path = ext2))
     expect_identical(get_versions_in_use()$intermediate, "v2")
 
-    # 4. dangling /versions + missing data/raw is repaired cleanly
+    # 4. dangling /versions + missing data/raw is repaired cleanly; with
+    # resources_path = NULL and create = TRUE, a broken link stops cleanly
     fs::dir_delete(ext2)
+    expect_no_warning(expect_error(
+      version_relink(quiet = TRUE, resources_path = NULL, create = TRUE),
+      "is broken"
+    ))
     fs::link_delete("data/raw")
     expect_true(version_relink(quiet = TRUE, resources_path = ext1))
     expect_identical(get_versions_in_use()$raw, "starting")

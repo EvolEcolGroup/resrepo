@@ -126,10 +126,41 @@ fix_versions_ignore <- function(quiet = FALSE) {
 
 version_relink_impl <- function(quiet = FALSE, resources_path = NULL,
                                 create = FALSE) {
+  # verify that no non-link target path is a regular file or a non-empty real
+  # directory BEFORE creating or modifying anything, so a failure never leaves
+  # a partial relink or empty directories in resources_path
+  check_dirs <- c(
+    if (!is.null(resources_path)) path_resrepo("versions"),
+    path_resrepo("data/raw"),
+    path_resrepo("data/intermediate")
+  )
+  for (check_dir in check_dirs) {
+    if (!fs::is_link(check_dir) && file.exists(check_dir) &&
+      !dir.exists(check_dir)) { # nolint
+      stop(
+        "the path ", check_dir, " is a file, not a directory or link; ",
+        "remove or move it before relinking"
+      )
+    }
+    if (!fs::is_link(check_dir) && dir.exists(check_dir) &&
+      length(list.files(check_dir, all.files = TRUE, no.. = TRUE)) != 0) { # nolint
+      stop(
+        "the data_dir ", check_dir, " already exists and is not empty!\n",
+        "Before creating a link, move all files to the target_dir first."
+      )
+    }
+  }
+
   # find the versions directory: versions/ at the root of the repository, or
   # <resources_path>/versions (resources_path itself if called versions)
   if (is.null(resources_path)) {
     versions_path <- path_resrepo("versions")
+    if (fs::is_link(versions_path) && !dir.exists(versions_path)) {
+      stop(
+        "The link ", versions_path, " is broken; supply resources_path ",
+        "or remove the broken link before relinking."
+      )
+    }
   } else {
     versions_path <- resources_versions_path(resources_path)
   }
@@ -147,23 +178,6 @@ version_relink_impl <- function(quiet = FALSE, resources_path = NULL,
   }
   # the versions in use must be there (or be created if create = TRUE)
   check_versions_in_use(versions_path, create = create)
-
-  # verify that no non-link target path is a non-empty real directory BEFORE
-  # modifying /versions, so a failure never leaves a partial relink behind
-  check_dirs <- c(
-    if (!is.null(resources_path)) path_resrepo("versions"),
-    path_resrepo("data/raw"),
-    path_resrepo("data/intermediate")
-  )
-  for (check_dir in check_dirs) {
-    if (!fs::is_link(check_dir) && dir.exists(check_dir) &&
-      length(list.files(check_dir, all.files = TRUE, no.. = TRUE)) != 0) { # nolint
-      stop(
-        "the data_dir ", check_dir, " already exists and is not empty!\n",
-        "Before creating a link, move all files to the target_dir first."
-      )
-    }
-  }
 
   # link versions/ to the external versions directory (replacing any existing
   # or dangling link)
