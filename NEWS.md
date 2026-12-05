@@ -80,6 +80,9 @@
   missing links, dangling `/versions` links, stale or old absolute links,
   switching back to local `versions/`, and committing `.gitignore` on a
   detached HEAD
+* `version_setup()`: check `data/raw` and `data/intermediate` exist upfront,
+  handle missing `.gitignore`, pre-ignored data directories, and read-only raw
+  data subdirectories
 
 # resrepo 0.3.1
 

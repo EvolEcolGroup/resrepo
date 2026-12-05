@@ -54,6 +54,17 @@ version_setup_first <- function(quiet = FALSE, resources_path = NULL) {
   if (!git_is_clean()) {
     stop("Please commit or stash your changes before setting up versioning")
   }
+  # check that the data directories exist before creating versions/ or
+  # modifying .gitignore
+  for (data_dir in c("data/raw", "data/intermediate")) {
+    full_dir <- path_resrepo(data_dir)
+    if (!dir.exists(full_dir) || fs::is_link(full_dir)) {
+      stop(
+        "The directory ", data_dir,
+        " does not exist; run init_resrepo() first"
+      )
+    }
+  }
 
   # check if running interactively
   if (interactive() && quiet == FALSE) {
@@ -103,6 +114,11 @@ version_setup_first <- function(quiet = FALSE, resources_path = NULL) {
   dir.create(path_resrepo("versions/initial"), recursive = TRUE)
 
 
+  # create .gitignore if this repository does not have one yet
+  gitignore_new <- !file.exists(path_resrepo(".gitignore"))
+  if (gitignore_new) {
+    file.create(path_resrepo(".gitignore"))
+  }
   # ignore the versions directory at the root of the repository ("/versions";
   # a plain "versions" would ignore any file or directory called versions)
   data_dir_ignore("/versions")
@@ -117,9 +133,9 @@ version_setup_first <- function(quiet = FALSE, resources_path = NULL) {
   )
   # check if content of old and new directories are the same
   if (!isTRUE(identical(
-    list.files(path_resrepo("data/raw"), recursive = TRUE),
+    list.files(path_resrepo("data/raw"), recursive = TRUE, all.files = TRUE),
     list.files(path_resrepo("versions/starting/raw"),
-      recursive = TRUE
+      recursive = TRUE, all.files = TRUE
     )
   ))) {
     stop(
@@ -128,9 +144,11 @@ version_setup_first <- function(quiet = FALSE, resources_path = NULL) {
     )
   }
   if (!isTRUE(identical(
-    list.files(path_resrepo("data/intermediate"), recursive = TRUE),
+    list.files(path_resrepo("data/intermediate"),
+      recursive = TRUE, all.files = TRUE
+    ),
     list.files(path_resrepo("versions/initial/intermediate"),
-      recursive = TRUE
+      recursive = TRUE, all.files = TRUE
     )
   ))) {
     stop(
@@ -138,9 +156,21 @@ version_setup_first <- function(quiet = FALSE, resources_path = NULL) {
       "are not the same!"
     )
   }
-  # remove the old directory
-  fs::dir_delete(path_resrepo("data/raw"))
-  fs::dir_delete(path_resrepo("data/intermediate"))
+  # remove the old directories (make read-only subdirectories writable first
+  # so deletion succeeds; the verified copies in versions/ keep their mode)
+  for (old_dir in c(
+    path_resrepo("data/raw"), path_resrepo("data/intermediate")
+  )) {
+    sub_dirs <- fs::dir_ls(
+      old_dir,
+      type = "directory", recurse = TRUE, all = TRUE
+    )
+    if (length(sub_dirs) > 0) {
+      fs::file_chmod(sub_dirs, "u+w")
+    }
+    fs::file_chmod(old_dir, "u+w")
+    fs::dir_delete(old_dir)
+  }
   # create links
   data_dir_link(
     target_dir = path_resrepo("versions/starting/raw"),
@@ -183,11 +213,18 @@ version_setup_first <- function(quiet = FALSE, resources_path = NULL) {
   # add the meta files to git (relative to the repository root, so paths
   # with regex metacharacters like parentheses or brackets work)
   git2r::add(path = "data/version_meta")
+  if (gitignore_new) {
+    git2r::add(path = ".gitignore")
+  }
   # commit to the repository to remove the data from the current branch
   git2r::commit(message = "Move data to versions", all = TRUE)
   data_dir_ignore("data/raw")
   data_dir_ignore("data/intermediate")
-  git2r::commit(message = "Update gitignore", all = TRUE)
+  # skip the commit if data/raw and data/intermediate were ignored already,
+  # so add_git_hooks() still runs
+  if (length(git2r::status(untracked = FALSE)$unstaged) > 0) {
+    git2r::commit(message = "Update gitignore", all = TRUE)
+  }
   # TODO add gitshooks back as function
   add_git_hooks()
   # TODO check that we successfully made the githooks executable

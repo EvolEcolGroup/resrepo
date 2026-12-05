@@ -1282,3 +1282,89 @@ test_that("post-commit and post-rewrite hooks keep links synced", {
     fs::file_move(versions_bak, "versions")
   })
 })
+
+test_that("version_setup handles missing dirs, gitignore and read-only data", {
+  base_dir <- file.path(tempdir(), "resrepo_setup_edges")
+  if (dir.exists(base_dir)) {
+    fs::dir_delete(base_dir)
+  }
+  dir.create(base_dir)
+  withr::defer({
+    # ensure any read-only copies in versions/ can be cleaned up
+    ro <- file.path(base_dir, "ro", "versions", "starting", "raw", "ro_sub")
+    if (dir.exists(ro)) {
+      fs::file_chmod(ro, "u+w")
+    }
+    fs::dir_delete(base_dir)
+  })
+
+  # 1. missing data/raw stops before creating versions/ or editing .gitignore
+  d1 <- file.path(base_dir, "no_raw")
+  dir.create(d1)
+  r1 <- git2r::init(d1, branch = "main")
+  git2r::config(r1, user.name = "Test", user.email = "test@example.org")
+  withr::with_dir(d1, {
+    writeLines("*.tmp", ".gitignore")
+    git2r::add(path = ".gitignore")
+    git2r::commit(message = "init")
+    expect_error(version_setup(quiet = TRUE), "data/raw")
+    expect_false(dir.exists("versions"))
+    expect_true(git_is_clean())
+  })
+
+  # 2. pre-ignored data/raw and data/intermediate still finish and install hooks
+  d2 <- file.path(base_dir, "pre_ignored")
+  dir.create(d2)
+  r2 <- git2r::init(d2, branch = "main")
+  git2r::config(r2, user.name = "Test", user.email = "test@example.org")
+  withr::with_dir(d2, {
+    init_resrepo()
+    writeLines(
+      c(readLines(".gitignore"), "data/raw", "data/intermediate"),
+      ".gitignore"
+    )
+    git2r::add(path = ".gitignore")
+    git2r::commit(message = "ignore early")
+    expect_warning(
+      expect_true(version_setup(quiet = TRUE)),
+      "already being ignored"
+    )
+    expect_true(file.exists(".git/hooks/post-checkout"))
+    expect_true(git_is_clean())
+  })
+
+  # 3. missing .gitignore is created and committed
+  d3 <- file.path(base_dir, "no_gi")
+  dir.create(file.path(d3, "data/raw"), recursive = TRUE)
+  dir.create(file.path(d3, "data/intermediate"), recursive = TRUE)
+  r3 <- git2r::init(d3, branch = "main")
+  git2r::config(r3, user.name = "Test", user.email = "test@example.org")
+  withr::with_dir(d3, {
+    writeLines("a", "data/raw/a.txt")
+    writeLines("b", "data/intermediate/b.txt")
+    git2r::add(path = c("data/raw/a.txt", "data/intermediate/b.txt"))
+    git2r::commit(message = "init")
+    expect_true(version_setup(quiet = TRUE))
+    expect_true(file.exists(".gitignore"))
+    expect_true(git_is_clean())
+  })
+
+  # 4. read-only raw data subdirectory (chmod 555) is moved cleanly
+  skip_on_os("windows")
+  d4 <- file.path(base_dir, "ro")
+  dir.create(d4)
+  r4 <- git2r::init(d4, branch = "main")
+  git2r::config(r4, user.name = "Test", user.email = "test@example.org")
+  withr::with_dir(d4, {
+    init_resrepo()
+    dir.create("data/raw/ro_sub")
+    writeLines("precious", "data/raw/ro_sub/data.csv")
+    git2r::add(path = "data/raw/ro_sub/data.csv")
+    git2r::commit(message = "add raw")
+    Sys.chmod("data/raw/ro_sub/data.csv", "444")
+    Sys.chmod("data/raw/ro_sub", "555")
+    expect_true(version_setup(quiet = TRUE))
+    expect_identical(readLines("data/raw/ro_sub/data.csv"), "precious")
+    expect_true(git_is_clean())
+  })
+})
