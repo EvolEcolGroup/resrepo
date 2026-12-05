@@ -2,6 +2,13 @@
 
 ## resrepo (development version)
 
+- new
+  [`version_doctor()`](https://evolecolgroup.github.io/resrepo/dev/reference/version_doctor.md)
+  diagnoses data versioning problems (metadata, `versions/`, data links,
+  `.gitignore`, git hooks) without modifying the repository and points
+  to
+  [`version_relink()`](https://evolecolgroup.github.io/resrepo/dev/reference/version_relink.md)
+  or the right fix (#56)
 - [`version_add()`](https://evolecolgroup.github.io/resrepo/dev/reference/version_add.md)
   now reports whether an existing version lives in `versions/`,
   `data/version_meta/`, or both, and suggests removing the old folder

@@ -198,7 +198,7 @@ folder:
 ``` r
 
 fs::dir_tree(external_data_storage_new)
-#> /tmp/Rtmpsdg3Ud/external_data_storage_new
+#> /tmp/RtmptJ5KT7/external_data_storage_new
 #> └── versions
 #>     ├── initial
 #>     │   └── intermediate
