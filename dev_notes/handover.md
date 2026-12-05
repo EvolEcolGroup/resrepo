@@ -8,53 +8,30 @@ Updated 2026-12-05 (laptopX1gen14). For the next session: read this and
 
 | branch | purpose | base | pushed | merged |
 |---|---|---|---|---|
-| `codereview` | Nov–Dec 2026 code review + stress-testing fixes: 22 review fixes, 14 decision commits, 10 Nov corrections, 15 Dec stress-testing fixes/corrections, report and notes | `dev` (`df64f6d`) | partial (last 17 commits local, not yet pushed) | no |
+| `codereview` | Nov–Dec 2026 code review + 12 decisions + stress-testing fixes + CI/Windows fixes (PR #64, `Version: 0.3.1.9000`) | `dev` (`df64f6d`) | yes (PR #64) | no |
 | `fix_knit_subdir` | fix for #62, merged into `dev` as PR #63 | `dev` | yes | yes (#63); can be deleted |
 
 ## Next tasks
 
-### 1. **P1** [review] Push and review the commits on `codereview`
+### 1. **P1** [review] Review PR #64 (`codereview` -> `dev`) and merge
 
-- **Branch:** `codereview` (17 commits ahead of `origin/codereview`; push when ready).
+- **Branch / PR:** `codereview` / PR #64 (pushed; all CI checks pass across Ubuntu, Windows, macOS, no-suggests, `pkgdown`, and `lint`; `Version` bumped to `0.3.1.9000`).
 - **Read first:** `dev_notes/code_review_2026-11.md`: "Changes in behaviour
-  to check before merging", then "Fixes by area" (including "Stress-testing
-  fixes (December 2026)").
-- **Do:** Andrea ticks each commit (`[x]` plus initials), or rejects it with
-  `git revert <hash>` (never rebase or amend: the report refers to hashes).
-- **Check:** `TMPDIR=~/project_temp/claude/resrepo/rtmp NOT_CRAN=true Rscript -e 'devtools::test()'`
-  (needs network for the GitHub clone test, git on the command line for the
-  hooks, and LaTeX/`pdflatex` for the 4 PDF-knitting tests).
-- **Done when:** every box is ticked or reverted.
+  to check before merging", then "Fixes by area".
+- **Do:** Andrea ticks each commit (`[x]` plus initials), or rejects any with
+  `git revert <hash>` (never rebase or amend), then merges PR #64 into `dev`.
+- **Done when:** PR #64 is merged into `dev`.
 
-### 2. **P1** [decide] Run CI on `codereview` before merging
-
-- **Why:** the workflows run only on pushes to `main`/`dev` and on PRs into
-  them, so pushing `codereview` runs nothing. The windows-latest job checks
-  what could not be tested locally: `b564e56` relies on `fs::path_real()`
-  resolving junctions; links on Windows stay absolute (`a57dea6`); all four
-  hooks (`post-checkout`, `post-merge`, `post-commit`, `post-rewrite`) run
-  under Git Bash. CI also runs the 4 PDF-knitting tests (no `pdflatex` on
-  `laptopX1gen14`).
-- **Options:** a PR into `dev`, or add `workflow_dispatch:` to
-  `R-CMD-check.yaml` and run it with
-  `gh workflow run R-CMD-check.yaml --ref codereview`.
-- **Done when:** R-CMD-check passes on all OSes for the branch.
-
-### 3. **P2** [review] Merge `codereview` into `dev`
-
-- **Do:** after tasks 1 and 2, merge (Andrea's go-ahead needed).
-
-### 4. **P3** [claude] The 10 minor findings
+### 2. **P3** [claude] The 10 minor findings
 
 - **Read first:** "Findings not fixed / Minor" in the report.
 - **Do:** one commit each, with a test where it changes behaviour, on a
   branch named by Andrea.
 
-### 5. **P3** [cleanup] After the merge
+### 3. **P3** [cleanup] After the merge
 
 - Delete the branches `codereview` and `fix_knit_subdir`, and the folder
-  `/media/andrea/annex/tmp/claude/resrepo/` (test logs and the verifying
-  agents' probe scripts; the worktrees and libraries are already removed).
+  `/media/andrea/annex/tmp/claude/resrepo/` on laptopX1.
 
 ## Desktop queue
 

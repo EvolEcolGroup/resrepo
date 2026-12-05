@@ -2,12 +2,12 @@
 
 ## Summary
 
-- **Branch:** `codereview` (15 new commits ahead of `origin/codereview`), from
+- **Branch:** `codereview` (pushed, PR #64 into `dev`), from
   `dev` at `df64f6d` (Merge pull request #63).
-- **Fix commits:** 22 from the initial review, plus 15 from the December 2026
-  stress-testing pass (`5c8537d`..`0e8bb78`: 12 fixes, 1 test warning fix
-  `aceb15d`, and 2 corrections `566f7b5`, `0e8bb78` found by a separate
-  verifying agent).
+- **Fix commits:** 22 from the initial review, 15 from the December 2026
+  stress-testing pass (`5c8537d`..`0e8bb78`), plus 4 CI and cross-platform
+  fixes (`a19eafd`, `d2580c8`, `8871b7b`, `fcdfb89`, plus `a0414ae` for
+  `.Rbuildignore` and the development version bump).
 - **Decision commits:** 14, after Andrea took the 12 decisions on 18 Nov
   2026: one per decision (11 with a regression test, 1 removal) and two
   lint fixes; then 10 corrections after a verifying agent's report (one
@@ -37,7 +37,7 @@ own library, R 4.5.2 on `laptopX1gen14`, 5 Dec 2026. (Earlier baseline at
 | Rd examples (`devtools::run_examples(run_donttest = TRUE)`) | ran 19 files cleanly (no Rd file has `\examples`) |
 | Vignettes (`resrepo`, `data_versioning`, `sharing_resrepo`) | rendered cleanly at `2bf57de` on laptopX1; not re-rendered on `laptopX1gen14` (no `pdflatex`) |
 | Each test fails on the code before its fix, and passes on the fix | checked for every commit with a test, including all 15 December 2026 commits (`5c8537d`..`0e8bb78`), by a separate verifying agent in an isolated worktree |
-| Windows, macOS, other R versions | not run: CI runs only on `main`, `dev` and PRs into them, so not on `codereview`. Push and run CI (including Windows junctions and Git Bash hooks, now also `post-commit` and `post-rewrite`) before merging |
+| Windows, macOS, other R versions | run via PR #64 on `codereview`: `ubuntu-latest` (devel, release, oldrel-1), `windows-latest` (release), `macos-latest` (release, on `d2580c8`), `R-CMD-check-no-suggests`, `pkgdown.yaml`, and `lint.yaml` all passed (0 errors, 0 warnings, 0 notes after `a0414ae`), including PDF vignettes, Windows junctions, and Git Bash hooks |
 
 Exceptions to "each test fails before the fix": `48916d6` and `e62700d` have
 no test (the changed code runs only in interactive sessions: `interactive()`
@@ -260,6 +260,14 @@ and `0e8bb78` (also verified fail-before / pass-after).
 - [ ] `6caa0f3` · `knit_to_results()` — moved and deleted pre-existing user `<name>_files/` folders untouched by knitting *[low–medium]*
 - [ ] `0e8bb78` · `knit_to_results()` — correction of `6caa0f3`: handle broken symlinks inside pre-existing `<name>_files/` folders without `NA` crash *[low]*
 - [ ] `f1fa93c` · `path_resrepo()` — `version =` matched `/data_extra`, mapped bare `/data` to `versions/<v>/data`, rejected `data/raw` without leading `/`, and `check_exists = TRUE` on a vector used `any()` instead of `all()` *[low]*
+
+### CI and cross-platform fixes (PR #64)
+
+- [ ] `a19eafd` · `.github/workflows/` — parallel builds (`MAKEFLAGS=-j2`, `Ncpus: 4`), dropped `local::.` from `pkgdown.yaml`, replaced `any::devtools` + `devtools::install()` with `R CMD INSTALL` *[CI]*
+- [ ] `d2580c8` · `fix_versions_ignore()` — crashed on `git2r::default_signature()` when `user.name`/`user.email` were unset (breaking `sharing_resrepo.Rmd` and fresh clones on CI); leaves `.gitignore` for the user with a message instead *[high]*
+- [ ] `8871b7b` · `version_relink()`, `link_points_to()` — on Windows, `dir.exists()` returns `TRUE` for a broken junction whose target was deleted; now checks `dir.exists(fs::path_real())` inside `tryCatch()` *[medium: Windows]*
+- [ ] `fcdfb89` · `test_path_resrepo.R` — normalize backslashes in `find_git_root()` Windows test expectation *[test only]*
+- [ ] `a0414ae` · `.Rbuildignore` — ignore `_pkgdown.yml` to clear the R CMD check top-level file NOTE *[low]*
 
 ## Decisions taken
 

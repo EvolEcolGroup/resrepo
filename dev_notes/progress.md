@@ -2,6 +2,23 @@
 
 <!-- Add new entries at the top of progress.md, under its title. Never rewrite old entries. -->
 
+## 2026-12-05 (laptopX1gen14): PR #64 opened, CI sped up and passing across OSes
+
+- **Done:** sped up all four GitHub Actions workflows (`MAKEFLAGS=-j2`,
+  `Ncpus: 4`, dropped `local::.` and `any::devtools`), pushed `codereview`,
+  opened PR #64 into `dev`, fixed the two bugs CI uncovered (missing git
+  identity in `fix_versions_ignore()` and Windows `dir.exists()` returning
+  `TRUE` for broken junctions), cleared the `_pkgdown.yml` NOTE, and bumped
+  `Version` to `0.3.1.9000`.
+- **Where:** `codereview` / PR #64 (`a19eafd`..version bump, pushed).
+- **Result:** `ubuntu-latest` (devel, release, oldrel-1), `windows-latest`,
+  `macos-latest`, `R-CMD-check-no-suggests`, `pkgdown.yaml`, and `lint.yaml`
+  all pass cleanly (including PDF vignettes, Windows junctions, and Git Bash
+  hooks).
+- **Decisions:** speed up CI, push, open PR #64, fix CI failures and bump
+  version (Andrea, 5 Dec).
+- **Notes changed:** `code_review_2026-11.md`, `summary.md`, `handover.md`.
+
 ## 2026-12-05 (laptopX1gen14): stress-testing fixes on codereview
 
 - **Done:** adversarially tested `codereview` (`f3b2554`) across git
