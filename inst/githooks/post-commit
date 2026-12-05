@@ -1,0 +1,89 @@
+#!/bin/bash
+# installed by resrepo: keeps data/raw and data/intermediate linked to the
+# versions in use after commits that change *_in_use.meta (such as resolving
+# a merge conflict, git revert, or git cherry-pick)
+
+set -e  # Exit immediately if a command exits with a non-zero status.
+
+# run the hook that was here before resrepo installed its own (e.g. one from
+# git-lfs), kept as <hook>.local; its exit status is returned at the end
+local_status=0
+if [[ -x "$0.local" ]]; then
+  "$0.local" "$@" || local_status=$?
+fi
+
+# do nothing in a repository (or a commit) that is not versioned by resrepo,
+# e.g. when the hooks are shared through core.hooksPath
+if [[ ! -f ./data/version_meta/raw_in_use.meta ]]; then
+  exit $local_status
+fi
+
+# test whether we are on windows
+windows() { [[ -n "$WINDIR" ]]; }
+
+# Read the current version from the file, stripping CR/LF so files committed
+# on Windows also work on Unix
+VERSION_RAW=$(tr -d '\r\n' < ./data/version_meta/raw_in_use.meta)
+VERSION_INTERMEDIATE=$(tr -d '\r\n' < ./data/version_meta/intermediate_in_use.meta)
+
+# fast no-op when both links already point to the versions in use (ordinary
+# code commits stay silent and work even if external storage is unmounted)
+if windows; then
+  if [[ -d ./data/raw && -d ./data/intermediate ]]; then
+    cur_raw=$(cygpath -w "$(realpath ./data/raw 2>/dev/null || true)" 2>/dev/null || true)
+    exp_raw=$(cygpath -w "$(realpath "./versions/$VERSION_RAW/raw" 2>/dev/null || true)" 2>/dev/null || true)
+    cur_int=$(cygpath -w "$(realpath ./data/intermediate 2>/dev/null || true)" 2>/dev/null || true)
+    exp_int=$(cygpath -w "$(realpath "./versions/$VERSION_INTERMEDIATE/intermediate" 2>/dev/null || true)" 2>/dev/null || true)
+    if [[ -n "$exp_raw" && "$cur_raw" == "$exp_raw" && -n "$exp_int" && "$cur_int" == "$exp_int" ]]; then
+      exit $local_status
+    fi
+  fi
+else
+  if [[ -L data/raw && -L data/intermediate && \
+        "$(readlink data/raw)" == "../versions/$VERSION_RAW/raw" && \
+        "$(readlink data/intermediate)" == "../versions/$VERSION_INTERMEDIATE/intermediate" ]]; then
+    exit $local_status
+  fi
+fi
+
+# Check that the raw version directory and its raw/ subdirectory exist
+if [[ ! -d "./versions/$VERSION_RAW/raw" ]]; then
+  echo "Error: the raw version $VERSION_RAW does not exist!" >&2
+  exit 1
+fi
+
+# Check that the intermediate version directory and its intermediate/ subdirectory exist
+if [[ ! -d "./versions/$VERSION_INTERMEDIATE/intermediate" ]]; then
+  echo "Error: the intermediate version $VERSION_INTERMEDIATE does not exist!" >&2
+  exit 1
+fi
+
+# Check that the data paths are NOT directories (should be a link or not exist)
+if [[ -d ./data/raw && ! -L ./data/raw ]]; then
+  echo "Error: data/raw should not be a directory, but a symbolic link to a directory" >&2
+  exit 1
+fi
+if [[ -d ./data/intermediate && ! -L ./data/intermediate ]]; then
+  echo "Error: data/intermediate should not be a directory, but a symbolic link to a directory" >&2
+  exit 1
+fi
+
+# remove the previous links
+rm -rf data/raw
+rm -rf data/intermediate
+
+# create the links (overwrite them if they exist already)
+if windows; then
+  VERSION_RAW_WIN=$(cygpath -w "./versions/$VERSION_RAW/raw")
+  RAW_WIN=$(cygpath -w "data/raw")
+  cmd <<< "mklink /j \"${RAW_WIN}\" \"${VERSION_RAW_WIN}\"" > /dev/null
+  VERSION_INTERMEDIATE_WIN=$(cygpath -w "./versions/$VERSION_INTERMEDIATE/intermediate")
+  INTERMEDIATE_WIN=$(cygpath -w "data/intermediate")
+  cmd <<< "mklink /j \"${INTERMEDIATE_WIN}\" \"${VERSION_INTERMEDIATE_WIN}\"" > /dev/null
+else
+  ln -sfn "../versions/$VERSION_RAW/raw" data/raw
+  ln -sfn "../versions/$VERSION_INTERMEDIATE/intermediate" data/intermediate
+fi
+
+echo "Links updated"
+exit $local_status

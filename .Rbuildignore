@@ -6,3 +6,5 @@
 .lintr
 ^\.positai$
 ^\.claude$
+^dev_notes$
+^_pkgdown\.yml$

@@ -1,9 +1,9 @@
 Package: resrepo
 Title: Easy git repo management for reproducible science
-Version: 0.3.1
+Version: 0.3.1.9000
 Authors@R: 
     c(
-        person("Andrea", "Manica", email = "am351@cam.ac.uk", role = c("aut", "cre")),
+        person("Andrea", "Manica", email = "am315@cam.ac.uk", role = c("aut", "cre")),
         person("Evie", "Carter", role = "ctb"),
         person("Andrea Vittorio", "Pozzi", role = "ctb"),
         person("Margherita", "Colucci", role = "ctb"),
@@ -19,7 +19,7 @@ Authors@R:
         person("Elizabeth", "Pearmain", role = "ctb"),
         person("James", "Kennerley", role = "ctb")
     )
-Description: A package to manage git repositories used for research that contain a with a mix of code and data. resrepo is based on a well documented template with clear guidelines on how the repository should be structured, what file naming conventions to use, and how to manage large data that can not be stored in git repositories, encouraging reproducible science. In particular, resrepo provides tools to ensure that data are available and up-to-date both locally and in the cloud, as well as simplifying the process of locating directories within the repository from R scripts.
+Description: A package to manage git repositories used for research that contain a mix of code and data. resrepo is based on a well documented template with clear guidelines on how the repository should be structured, what file naming conventions to use, and how to manage large data that can not be stored in git repositories, encouraging reproducible science. In particular, resrepo provides tools to ensure that data are available and up-to-date both locally and in the cloud, as well as simplifying the process of locating directories within the repository from R scripts.
 License: AGPL (>= 3)
 URL: https://evolecolgroup.github.io/resrepo/
 Encoding: UTF-8
@@ -31,11 +31,11 @@ Imports:
     gitcreds,
     stringr,
     renv,
+    rmarkdown,
     rstudioapi
 Suggests:
     knitr,
     palmerpenguins,
-    rmarkdown,
     tinytex,
     testthat (>= 3.0.0),
     spelling,

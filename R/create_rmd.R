@@ -14,6 +14,8 @@
 #'
 create_rmd <- function(filename) {
   filename <- path_resrepo(filename) # sanitise the filepath input
+  # ensure parent directories exist (rmarkdown::draft() fails if they do not)
+  dir.create(dirname(filename), recursive = TRUE, showWarnings = FALSE)
   rmarkdown::draft(
     file = filename, template = "resrepo-rmd-template",
     package = "resrepo", create_dir = "default", edit = FALSE

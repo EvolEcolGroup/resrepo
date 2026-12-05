@@ -2,28 +2,40 @@
 #'
 #' If a repository has been cloned, relinks the "versions" directory to the
 #' "data" directory according to the version metadata. If a user wishes to move
-#' the "versions" directory to a different location, this function will also
-#' update the links accordingly.
+#' the "versions" directory to a different location (or back to the root of the
+#' repository), or repair missing or stale links, this function updates the
+#' links and git hooks accordingly.
+#'
+#' Repositories versioned with older versions of resrepo ignore any file or
+#' directory called `versions` (the line `versions` in `.gitignore`):
+#' `version_relink()` replaces that line with `/versions`, which ignores only
+#' the directory at the root, and commits `.gitignore` when on a branch and
+#' that change can be committed on its own.
+#'
+#' The versions in use (in `data/version_meta/raw_in_use.meta` and
+#' `intermediate_in_use.meta`) must be in the versions directory: if any is
+#' missing (e.g. a mistyped `resources_path`, or data not yet copied there),
+#' `version_relink()` stops, unless `create = TRUE`, which creates them empty.
 #'
 #' @param quiet If TRUE, the user will not be prompted to backup their data.
 #'   Default is FALSE.
-#' @param resources_path The path to the directory where the "versions", the
-#'   directory containing versioned data, will be stored. If NULL (the default),
-#'   "versions" is placed at the root of the repository.
+#' @param resources_path The path to a directory outside the repository that
+#'   holds "versions", the directory containing versioned data (or to
+#'   "versions" itself). If NULL (the default), "versions" is at the root of
+#'   the repository.
+#' @param create If TRUE, create the versions in use if they are missing
+#'   (empty). Default is FALSE, which stops instead.
 #' @returns TRUE if the relink was successful
 #' @export
 
 
-version_relink <- function(quiet = FALSE, resources_path = NULL) {
+version_relink <- function(quiet = FALSE, resources_path = NULL,
+                           create = FALSE) {
   # figure out if this repository already has data versioning
 
   if (!is.null(resources_path)) {
-    # check that path do not point to root directory
-    if (resources_path == ".") {
-      stop("resources_path cannot be the root directory of the repository")
-    } else if (normalizePath(resources_path) == normalizePath(getwd())) {
-      stop("resources_path cannot be the root directory of the repository")
-    }
+    # check that resources_path exists, and is outside the repository
+    check_resources_path(resources_path)
   }
   if (!fs::file_exists(path_resrepo("data/version_meta/"))) {
     stop(
@@ -31,148 +43,183 @@ version_relink <- function(quiet = FALSE, resources_path = NULL) {
       "All the data should be placed in the data folder. If you want ",
       "to version this repository, use version_setup()."
     )
-  } else if (!fs::is_link(path_resrepo("data/raw")) || !fs::is_link(path_resrepo("data/intermediate"))) { # nolint
-    # if data/raw and data/intermediate aren't links, then
-    # this is a cloned versioned
-    version_setup_cloned(quiet = quiet, resources_path = resources_path)
-  } else {
-    version_reset(quiet = quiet, resources_path = resources_path)
   }
+  relinked <- version_relink_impl(
+    quiet = quiet, resources_path = resources_path, create = create
+  )
+  # older set-ups ignored any file or directory called versions: ignore only
+  # the one at the root
+  fix_versions_ignore(quiet = quiet)
+  relinked
+}
+
+#' Ignore only the versions directory at the root of the repository
+#'
+#' Repositories versioned with resrepo up to 0.3.1 have the line `versions`
+#' in `.gitignore`, which ignores any file or directory called `versions`
+#' anywhere in the repository (e.g. `results/versions/`). This replaces it
+#' with `/versions`, and commits `.gitignore` if nothing else was staged and
+#' `.gitignore` had no other changes; otherwise it leaves the change for the
+#' user to commit.
+#'
+#' @param quiet If TRUE, do not print messages
+#' @returns TRUE if `.gitignore` was changed, invisibly
+#' @keywords internal
+#' @noRd
+
+fix_versions_ignore <- function(quiet = FALSE) {
+  gitignore <- path_resrepo(".gitignore")
+  # nothing to do without a .gitignore, or without the old line
+  if (!file.exists(gitignore)) {
+    return(invisible(FALSE))
+  }
+  gitignore_lines <- readLines(gitignore)
+  if (!"versions" %in% gitignore_lines) {
+    return(invisible(FALSE))
+  }
+  # check that the commit would hold only this change: a git user identity is
+  # configured, on a branch (not detached HEAD), nothing staged, and no other
+  # change to .gitignore
+  git_status <- git2r::status()
+  has_signature <- !is.null(tryCatch(
+    git2r::default_signature(),
+    error = function(e) NULL
+  ))
+  can_commit <- has_signature &&
+    !git2r::is_detached() &&
+    length(git_status$staged) == 0 &&
+    !".gitignore" %in% unlist(git_status$unstaged)
+  # replace the line
+  gitignore_lines[gitignore_lines == "versions"] <- "/versions"
+  writeLines(gitignore_lines, gitignore)
+  if (can_commit) {
+    # relative to the repository root, so paths with regex metacharacters work
+    git2r::add(path = ".gitignore")
+    git2r::commit(message = "Ignore only the versions directory at the root")
+    if (!quiet) {
+      message(
+        "'versions' in .gitignore was replaced with '/versions' (only the ",
+        "directory at the root is ignored), and committed"
+      )
+    }
+  } else {
+    message(
+      "'versions' in .gitignore was replaced with '/versions' (only the ",
+      "directory at the root is ignored); please commit .gitignore"
+    )
+  }
+  invisible(TRUE)
 }
 
 
-#' Reset versions
+#' Relink versions and data links in a versioned repository
 #'
-#' @param quiet If TRUE, the user will not be prompted to backup their data.
-#'   Default is FALSE.
-#' @param resources_path The path to the directory where the "versions", the
-#'   directory containing versioned data, will be stored. If NULL (the default),
-#'   "versions" is placed at the root of the repository.
+#' Validates `versions_path` and existing `data/raw` and `data/intermediate`
+#' directories before touching any link (so a failure never leaves a stale
+#' `/versions` link behind), then updates `/versions` (when `resources_path`
+#' is given), recreates `data/raw` and `data/intermediate` links (replacing
+#' missing, dangling, stale or absolute links), and installs the git hooks.
+#'
+#' @param quiet If TRUE, suppress messages.
+#' @param resources_path The path to the directory that holds "versions", the
+#'   directory containing versioned data (or to "versions" itself). If NULL
+#'   (the default), "versions" is at the root of the repository.
+#' @param create If TRUE, create the versions directory and the versions in
+#'   use if they are missing (empty); if FALSE, stop instead.
 #' @returns TRUE if the relink was successful
 #' @keywords internal
+#' @noRd
 
-version_reset <- function(quiet = FALSE, resources_path = NULL) {
-  # if resources_path is NULL check we have a versions directory
-  if (is.null(resources_path)) {
-    stop(
-      "Links already exist. To relocate versions, supply \n",
-      "'resources_path'. This should be the path to \n",
-      "the directory containing the 'versions' folder."
-    )
-  } else {
-    # check that resources_path exists and is a directory
-    if (!dir.exists(resources_path)) { # wrong path
-      stop("The path ", resources_path, " does not exist!")
+version_relink_impl <- function(quiet = FALSE, resources_path = NULL,
+                                create = FALSE) {
+  # verify that no non-link target path is a regular file or a non-empty real
+  # directory BEFORE creating or modifying anything, so a failure never leaves
+  # a partial relink or empty directories in resources_path
+  check_dirs <- c(
+    if (!is.null(resources_path)) path_resrepo("versions"),
+    path_resrepo("data/raw"),
+    path_resrepo("data/intermediate")
+  )
+  for (check_dir in check_dirs) {
+    if (!fs::is_link(check_dir) && file.exists(check_dir) &&
+      !dir.exists(check_dir)) { # nolint
+      stop(
+        "the path ", check_dir, " is a file, not a directory or link; ",
+        "remove or move it before relinking"
+      )
     }
-    # check whether resources path ends in /versions (if the user has given the
-    # full path to the versions subfolder, or the location of 'versions')
-    if (basename(normalizePath(resources_path)) == "versions") {
-      versions_path <- normalizePath(resources_path)
-    } else {
-      versions_path <- file.path(resources_path, "versions")
-      # check that versions_path exists and is a directory
-      if (!dir.exists(versions_path)) {
-        stop("The path ", versions_path, " does not exist!")
-      }
+    if (!fs::is_link(check_dir) && dir.exists(check_dir) &&
+      length(list.files(check_dir, all.files = TRUE, no.. = TRUE)) != 0) { # nolint
+      stop(
+        "the data_dir ", check_dir, " already exists and is not empty!\n",
+        "Before creating a link, move all files to the target_dir first."
+      )
     }
-
-    # check whether there is already a link from /versions to an external path
-    # if there is an existing link, update links and exit
-    if (fs::is_link(path_resrepo("versions"))) {
-      # run update_links
-      fs::link_delete(path_resrepo("versions"))
-    }
-
-    # TODO check the external /versions folder substructure has the right
-    # raw and intermediate .meta versions at this point
-
-    # create a link from the repository to the resources path
-    data_dir_link(
-      link_dir = "/versions",
-      target_dir = file.path(versions_path)
-    )
   }
 
-  return(TRUE)
-}
-
-
-#' Setup versions from a cloned repository
-#'
-#' @param quiet If TRUE, the user will not be prompted to backup their data.
-#'   Default is FALSE.
-#' @param resources_path The path to the directory where the "versions", the
-#'   directory containing versioned data, will be stored. If NULL (the default),
-#'   "versions" is placed at the root of the repository.
-#' @returns TRUE if the relink was successful
-#' @keywords internal
-
-version_setup_cloned <- function(quiet = FALSE, resources_path = NULL) {
-  # if resources_path is NULL check we have a versions directory
+  # find the versions directory: versions/ at the root of the repository, or
+  # <resources_path>/versions (resources_path itself if called versions)
   if (is.null(resources_path)) {
     versions_path <- path_resrepo("versions")
-    if (!dir.exists(versions_path)) {
-      dir.create(versions_path, recursive = TRUE)
-      # need to create links to 'data/raw' and 'data/intermediate' in versions
-      # create links
-      # check the version in use
-      raw_in_use <- readLines(con = path_resrepo(
-        "data/version_meta/raw_in_use.meta"
-      ))
-      intermediate_in_use <- readLines(con = path_resrepo(
-        "data/version_meta/intermediate_in_use.meta"
-      ))
-      # create substructure
-      fs::dir_create(path_resrepo(paste0("versions/", raw_in_use, "/raw")))
-      fs::dir_create(path_resrepo(paste0(
-        "versions/", intermediate_in_use,
-        "/intermediate"
-      )))
-      # link the directories
-      data_dir_link(
-        target_dir = path_resrepo(paste0("versions/", raw_in_use, "/raw")),
-        link_dir = "data/raw"
+    # check target via path_real(): on Windows, dir.exists() can return TRUE
+    # for a broken junction whose target was deleted
+    link_broken <- fs::is_link(versions_path) && !tryCatch(
+      dir.exists(fs::path_real(versions_path)),
+      error = function(e) FALSE
+    )
+    if (link_broken) {
+      stop(
+        "The link ", versions_path, " is broken; supply resources_path ",
+        "or remove the broken link before relinking."
       )
-      data_dir_link(
-        target_dir = path_resrepo(paste0(
-          "versions/", intermediate_in_use,
-          "/intermediate"
-        )),
-        link_dir = "data/intermediate"
-      )
-      # run git hooks
-      add_git_hooks()
-      return(TRUE)
     }
   } else {
-    # check that resources_path exists and is a directory
-    if (!dir.exists(resources_path)) { # wrong path
-      stop("The path ", resources_path, " does not exist!")
+    versions_path <- resources_versions_path(resources_path)
+  }
+  # without data, stop unless asked to start with empty versions (this used
+  # to create them silently, e.g. when resources_path was mistyped)
+  if (!dir.exists(versions_path)) {
+    if (!create) {
+      stop(
+        "There are no versions in ", versions_path, ". Give resources_path, ",
+        "the directory that holds 'versions', or use create = TRUE to ",
+        "start with empty versions."
+      )
     }
-    versions_path <- file.path(resources_path)
+    dir.create(versions_path, recursive = TRUE)
+  }
+  # the versions in use must be there (or be created if create = TRUE)
+  check_versions_in_use(versions_path, create = create)
 
-    # create a link from the repository to the resources path
+  # link versions/ to the external versions directory (replacing any existing
+  # or dangling link)
+  if (!is.null(resources_path)) {
+    versions_link <- path_resrepo("versions")
+    if (fs::is_link(versions_link)) {
+      fs::link_delete(versions_link)
+    }
     data_dir_link(
       link_dir = "/versions",
-      target_dir = file.path(versions_path)
+      target_dir = versions_path
     )
   }
 
-  # need to create links to 'data/raw' and 'data/intermediate' in versions
-  # create links
-  # check the version in use
+  # update links for 'data/raw' and 'data/intermediate' to the versions in use
+  # (replacing any existing, stale, old-absolute or dangling link)
   raw_in_use <- readLines(con = path_resrepo(
     "data/version_meta/raw_in_use.meta"
   ))
   intermediate_in_use <- readLines(con = path_resrepo(
     "data/version_meta/intermediate_in_use.meta"
   ))
-  # create substructure
-  fs::dir_create(path_resrepo(paste0("versions/", raw_in_use, "/raw")))
-  fs::dir_create(path_resrepo(paste0(
-    "versions/", intermediate_in_use,
-    "/intermediate"
-  )))
+  raw_link <- path_resrepo("data/raw")
+  intermediate_link <- path_resrepo("data/intermediate")
+  if (fs::is_link(raw_link)) {
+    fs::link_delete(raw_link)
+  }
+  if (fs::is_link(intermediate_link)) {
+    fs::link_delete(intermediate_link)
+  }
   data_dir_link(
     target_dir = path_resrepo(paste0("versions/", raw_in_use, "/raw")),
     link_dir = "data/raw"
@@ -184,7 +231,43 @@ version_setup_cloned <- function(quiet = FALSE, resources_path = NULL) {
     )),
     link_dir = "data/intermediate"
   )
-  # run git hooks
+  # ensure git hooks are installed and up to date
   add_git_hooks()
   return(TRUE)
+}
+
+#' Check that the versions in use are in a versions directory
+#'
+#' Reads the versions in use from `data/version_meta/raw_in_use.meta` and
+#' `intermediate_in_use.meta`, and checks that `<versions_path>/<raw>/raw`
+#' and `<versions_path>/<intermediate>/intermediate` exist. Missing ones are
+#' created (empty) if `create` is TRUE; otherwise this stops, naming them.
+#'
+#' @param versions_path the versions directory
+#' @param create whether to create missing versions
+#' @returns TRUE, or an error
+#' @keywords internal
+#' @noRd
+
+check_versions_in_use <- function(versions_path, create = FALSE) {
+  raw_in_use <- readLines(path_resrepo("data/version_meta/raw_in_use.meta"))
+  intermediate_in_use <- readLines(path_resrepo(
+    "data/version_meta/intermediate_in_use.meta"
+  ))
+  needed <- c(
+    file.path(versions_path, raw_in_use, "raw"),
+    file.path(versions_path, intermediate_in_use, "intermediate")
+  )
+  missing_versions <- needed[!dir.exists(needed)]
+  if (length(missing_versions) > 0) {
+    if (!create) {
+      stop(
+        "The versions in use are missing: ",
+        paste(missing_versions, collapse = ", "),
+        ". Check resources_path, or use create = TRUE to create them empty."
+      )
+    }
+    fs::dir_create(missing_versions)
+  }
+  TRUE
 }

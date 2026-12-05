@@ -4,15 +4,19 @@
 \alias{version_relink}
 \title{Relink versions in a resrepo repository}
 \usage{
-version_relink(quiet = FALSE, resources_path = NULL)
+version_relink(quiet = FALSE, resources_path = NULL, create = FALSE)
 }
 \arguments{
 \item{quiet}{If TRUE, the user will not be prompted to backup their data.
 Default is FALSE.}
 
-\item{resources_path}{The path to the directory where the "versions", the
-directory containing versioned data, will be stored. If NULL (the default),
-"versions" is placed at the root of the repository.}
+\item{resources_path}{The path to a directory outside the repository that
+holds "versions", the directory containing versioned data (or to
+"versions" itself). If NULL (the default), "versions" is at the root of
+the repository.}
+
+\item{create}{If TRUE, create the versions in use if they are missing
+(empty). Default is FALSE, which stops instead.}
 }
 \value{
 TRUE if the relink was successful
@@ -20,6 +24,19 @@ TRUE if the relink was successful
 \description{
 If a repository has been cloned, relinks the "versions" directory to the
 "data" directory according to the version metadata. If a user wishes to move
-the "versions" directory to a different location, this function will also
-update the links accordingly.
+the "versions" directory to a different location (or back to the root of the
+repository), or repair missing or stale links, this function updates the
+links and git hooks accordingly.
+}
+\details{
+Repositories versioned with older versions of resrepo ignore any file or
+directory called \code{versions} (the line \code{versions} in \code{.gitignore}):
+\code{version_relink()} replaces that line with \verb{/versions}, which ignores only
+the directory at the root, and commits \code{.gitignore} when on a branch and
+that change can be committed on its own.
+
+The versions in use (in \code{data/version_meta/raw_in_use.meta} and
+\code{intermediate_in_use.meta}) must be in the versions directory: if any is
+missing (e.g. a mistyped \code{resources_path}, or data not yet copied there),
+\code{version_relink()} stops, unless \code{create = TRUE}, which creates them empty.
 }
