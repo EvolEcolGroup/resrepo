@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">resrepo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,11 +37,97 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="resrepo-development-version">resrepo (development version)<a class="anchor" aria-label="anchor" href="#resrepo-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.3.2" id="resrepo-032">resrepo 0.3.2<a class="anchor" aria-label="anchor" href="#resrepo-032"></a></h2>
 <ul><li>
 <code>rmarkdown</code> is now imported rather than suggested, as <code><a href="../reference/knit_to_results.html">knit_to_results()</a></code> and <code><a href="../reference/create_rmd.html">create_rmd()</a></code> need it</li>
 <li>
 <code><a href="../reference/knit_to_results.html">knit_to_results()</a></code>: fix the results folder of <code>.Rmd</code> files in subdirectories of <code>code/</code> given with a relative path (#62)</li>
+<li>
+<code><a href="../reference/get_versions_in_use.html">get_versions_in_use()</a></code> and <code><a href="../reference/version_add.html">version_add()</a></code>: fix “The link to the raw data is incorrect” after a <code>git checkout</code> or <code>git merge</code>
+</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code> checks its arguments before creating the git branch, and needs <code>raw_description</code> with <code>raw_new_version</code>
+</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code>: fix adding a version that already exists, which nested it inside the existing version</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code>: fix new intermediate versions also getting a copy of the raw data of their source version</li>
+<li>
+<code><a href="../reference/path_resrepo.html">path_resrepo()</a></code>: fix paths with <code>version</code>, which pointed to <code>versions/&lt;version&gt;/data/</code> instead of <code>versions/&lt;version&gt;/</code>
+</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code>: fix repositories with more than one git remote (only <code>origin</code> is used)</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code>: fix <code>ssh://</code> remote urls, which were not supported</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code>: fix empty https credentials when the token is in <code>GITHUB_PAT</code> or the remote is not on GitHub</li>
+<li>
+<code><a href="../reference/version_relink.html">version_relink()</a></code>: fix cloned repositories with a <code>resources_path</code> that holds <code>versions/</code>, which were linked to new, empty directories</li>
+<li>
+<code><a href="../reference/knit_to_results.html">knit_to_results()</a></code>: fix moving other files whose names end with the name of the <code>.Rmd</code> file (e.g. <code>notes_test.md</code> for <code>test.Rmd</code>)</li>
+<li>
+<code><a href="../reference/knit_to_results.html">knit_to_results()</a></code>: fix <code>.Rmd</code> files with a dot in their name; outputs take the names rmarkdown gives them (<code>my file.Rmd</code> gives <code>my-file.html</code>)</li>
+<li>
+<code><a href="../reference/create_rmd.html">create_rmd()</a></code>: fix the template, which could only be knitted in RStudio</li>
+<li>
+<code><a href="../reference/path_relative.html">path_relative()</a></code>: fix paths to directories that share the start of their name (e.g. <code>abc</code> and <code>abd</code>), and to names with <code>(</code> or <code>[</code>
+</li>
+<li>
+<code><a href="../reference/version_setup.html">version_setup()</a></code> and <code><a href="../reference/version_relink.html">version_relink()</a></code>: fix the check that <code>resources_path</code> is not the root of the repository when run from a subdirectory</li>
+<li>
+<code><a href="../reference/version_setup.html">version_setup()</a></code> stops if the backup question is cancelled, not only if answered “No”</li>
+<li>the source of the resrepo package is also recognised, and refused, by its <code>DESCRIPTION</code>, not only by the name of its folder</li>
+<li>
+<code><a href="../reference/version_setup.html">version_setup()</a></code> ignores only the <code>versions</code> directory at the root (it ignored any directory called <code>versions</code>); <code><a href="../reference/version_relink.html">version_relink()</a></code> corrects this</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code>: fix the meta file of raw and intermediate versions with the same name, which kept only the raw one</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code> gains <code>push</code>: <code>push = FALSE</code> creates the version locally, without credentials; remotes on a local path or <code>http://</code> are now pushed to</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code> copies the data before changing anything in git, pushes last, and undoes its changes if it fails before the push</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code> refuses version names reserved by the file system (e.g. <code>aux</code>, <code>con</code>, <code>..</code>), which became empty</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code> refuses a detached HEAD, and its undo also runs on interrupts and keeps the original error</li>
+<li>the links from <code>data/</code> to <code>versions/</code> are relative (except on Windows), so that a repository keeps working when moved; links to external storage are absolute, even when <code>resources_path</code> is given as a relative path</li>
+<li>
+<code><a href="../reference/version_relink.html">version_relink()</a></code> stops if the versions in use are missing, instead of creating them empty (new <code>create = TRUE</code> does that)</li>
+<li>
+<code>resources_path</code> is always the directory that holds <code>versions/</code> (or <code>versions/</code> itself), and cannot be inside the repository</li>
+<li>the git hooks are installed where git looks for them (worktrees, submodules, <code>core.hooksPath</code>), and existing hooks are kept and run (e.g. git-lfs)</li>
+<li>the git hooks do nothing in repositories not versioned by resrepo (e.g. shared through <code>core.hooksPath</code>, with a warning)</li>
+<li>
+<code><a href="../reference/init_resrepo.html">init_resrepo()</a></code> on an existing project keeps its files and <code>.gitignore</code>, and commits only the files it creates (it used to commit everything)</li>
+<li>
+<code>init_resrepo(path)</code> initialises the repository at <code>path</code> (it used the working directory); <code>path</code> in <code><a href="../reference/version_add.html">version_add()</a></code> is deprecated (it was ignored)</li>
+<li>
+<code><a href="../reference/knit_to_results.html">knit_to_results()</a></code> moves the output of any format (e.g. <code>.pptx</code>, <code>.rtf</code>), and the <code>.tex</code> of <code>keep_tex</code>
+</li>
+<li>fix <code><a href="../reference/init_resrepo.html">init_resrepo()</a></code>, <code><a href="../reference/version_setup.html">version_setup()</a></code>, <code><a href="../reference/version_add.html">version_add()</a></code> and <code><a href="../reference/version_relink.html">version_relink()</a></code> leaving files untracked when the repository path contains regex metacharacters such as <code>(</code>, <code>[</code> or <code>+</code>
+</li>
+<li>
+<code><a href="../reference/data_dir_link.html">data_dir_link()</a></code>: fix silently deleting directories that contain only hidden files</li>
+<li>
+<code><a href="../reference/version_add.html">version_add()</a></code> refuses dot-prefixed names, <code>raw_in_use</code>/<code>intermediate_in_use</code>, non-scalar or <code>NA</code> names, and names already present in <code>data/version_meta/</code>
+</li>
+<li>git hooks: fix CRLF line endings in <code>*_in_use.meta</code>, verify <code>raw/</code> and <code>intermediate/</code> subdirectories exist, skip file checkouts (<code>git checkout --</code>), and let <code>git worktree add</code> succeed before <code><a href="../reference/version_relink.html">version_relink()</a></code>
+</li>
+<li>install <code>post-commit</code> and <code>post-rewrite</code> git hooks so resolving merge conflicts on <code>*_in_use.meta</code>, rebasing version branches, and <code>git revert</code> keep data links in sync</li>
+<li>
+<code><a href="../reference/version_relink.html">version_relink()</a></code>: fix retries after a failed relink on a clone, single missing links, dangling <code>/versions</code> links, stale or old absolute links, switching back to local <code>versions/</code>, and committing <code>.gitignore</code> on a detached HEAD or without a configured git user identity</li>
+<li>
+<code><a href="../reference/version_setup.html">version_setup()</a></code>: check <code>data/raw</code> and <code>data/intermediate</code> exist upfront, handle missing <code>.gitignore</code>, pre-ignored data directories, and read-only raw data subdirectories</li>
+<li>
+<code><a href="../reference/init_resrepo.html">init_resrepo()</a></code> refuses repositories that are already versioned, avoiding breaking <code><a href="../reference/version_relink.html">version_relink()</a></code> on a fresh clone</li>
+<li>
+<code><a href="../reference/find_git_root.html">find_git_root()</a></code>: fix looping until <code>PATH_MAX</code> when given a non-existent directory</li>
+<li>
+<code><a href="../reference/create_rmd.html">create_rmd()</a></code>: create missing parent directories when <code>filename</code> is in a new subdirectory</li>
+<li>
+<code><a href="../reference/knit_to_results.html">knit_to_results()</a></code>: leave a pre-existing <code>&lt;name&gt;_files/</code> directory alone when knitting did not write to it</li>
+<li>
+<code><a href="../reference/path_resrepo.html">path_resrepo()</a></code>: fix <code>version</code> matching non-data prefixes (e.g. <code>/data_extra</code>), bare <code>/data</code>, paths without a leading <code>/</code>, and vector <code>check_exists = TRUE</code>
+</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.1" id="resrepo-031">resrepo 0.3.1<a class="anchor" aria-label="anchor" href="#resrepo-031"></a></h2>

@@ -9,7 +9,7 @@
 - [`get_versions_in_use()`](https://evolecolgroup.github.io/resrepo/reference/get_versions_in_use.md)
   : Get versions of data currently in use
 - [`init_mirror()`](https://evolecolgroup.github.io/resrepo/reference/init_mirror.md)
-  : Initialise a resrepo
+  : Initialise a mirror of a resrepo
 - [`init_resrepo()`](https://evolecolgroup.github.io/resrepo/reference/init_resrepo.md)
   : Initialise a resrepo
 - [`knit_to_results()`](https://evolecolgroup.github.io/resrepo/reference/knit_to_results.md)

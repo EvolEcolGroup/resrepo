@@ -17,7 +17,7 @@ and /d/i/ becomes /data/intermediates/"><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">resrepo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,9 @@ and <code>/d/i/</code> becomes <code>/data/intermediates/</code></p>
 
 <dt id="arg-version">version<a class="anchor" aria-label="anchor" href="#arg-version"></a></dt>
 <dd><p>version of the data to use (only valid if the path starts with
-"/data" or the relevant shortcut)</p></dd>
+"/data" or the relevant shortcut). The path is then within that version in
+<code>versions</code>, e.g. <code>/data/raw/original</code> with version <code>starting</code> becomes
+<code>versions/starting/raw/original</code>.</p></dd>
 
 
 <dt id="arg-check-exists">check_exists<a class="anchor" aria-label="anchor" href="#arg-check-exists"></a></dt>

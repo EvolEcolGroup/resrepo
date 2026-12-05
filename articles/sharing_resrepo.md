@@ -95,32 +95,33 @@ dir.create(external_data_storage_new)
 ```
 
 It is important that the external data folder where you store your data
-is structured in the exact same way as your `data` folder within your
-`resrepo` repository. Otherwise `resrepo` will not be able to find the
-files.
+holds a `versions` folder, structured in the exact same way as the
+`versions` folder of the repository you cloned: one folder per version,
+with `raw` or `intermediate` inside. Otherwise `resrepo` will not be
+able to find the files, and `version_relink` will stop, naming the
+versions it could not find.
 
 Ideally, the directory structure of the data shared with you for this
 project should already match the structure of the `data` folder in the
 repository. Check with the person who shared the repository with you if
 you are unsure about this.
 
-In the following example, we will create the substructure of the `data`
-folder, which contains `starting/raw` and `initial/intermediate`
-directories,
+In the following example, we will create that structure, with the
+versions used by this repository (`starting/raw` and
+`initial/intermediate`) inside `versions`:
 
 ``` r
 
 intermediate_path <- file.path(
-  tempdir(),
-  "external_data_storage_new/initial/intermediate"
+  external_data_storage_new, "versions", "initial", "intermediate"
 )
-raw_path <- file.path(tempdir(), "external_data_storage_new/starting/raw")
+raw_path <- file.path(external_data_storage_new, "versions", "starting", "raw")
 dir.create(intermediate_path, recursive = TRUE)
 dir.create(raw_path, recursive = TRUE)
 ```
 
 And then we will copy the raw data into
-`external_data_storage_new/starting/raw`:
+`external_data_storage_new/versions/starting/raw`:
 
 ``` r
 
@@ -138,15 +139,18 @@ file.copy(
 
 Because this repository has been versioned, we need to set up versioning
 in our local repository. Now that our `external_data_storage_new` folder
-contains the data, we can do this using `version_setup`.
+contains the data, we can do this using `version_relink`
+(`version_setup` is only for repositories that have not been versioned
+yet).
 
-We need to supply the argument `resources_path` to `version_setup`,
+We need to supply the argument `resources_path` to `version_relink`,
 which is the path to the external data storage folder:
 
 ``` r
 
-version_setup(quiet = TRUE, resources_path = external_data_storage_new)
-#> This resrepo repository has already been versioned. To update the links to point to the data location on your machine or in an external hard drive, please run version_relink with the appropriate 'resources_path' argument.
+version_relink(quiet = TRUE, resources_path = external_data_storage_new)
+#> 'versions' in .gitignore was replaced with '/versions' (only the directory at the root is ignored); please commit .gitignore
+#> [1] TRUE
 ```
 
 ``` r
@@ -165,6 +169,8 @@ fs::dir_tree()
 #> │   ├── archive
 #> │   │   └── README.md
 #> │   ├── data_sources.csv
+#> │   ├── intermediate
+#> │   ├── raw
 #> │   └── version_meta
 #> │       ├── initial.meta
 #> │       ├── intermediate_in_use.meta
@@ -173,6 +179,7 @@ fs::dir_tree()
 #> ├── resrepo_manual.md
 #> ├── results
 #> │   └── README.md
+#> ├── versions
 #> └── writing
 #>     └── README.md
 ```
@@ -182,8 +189,8 @@ These are both links which point to the `versions` folder, and
 `versions` points to our external data storage (easy isn’t it!);
 
 data/intermediate -\> versions -\>
-external_data_storage_new/initial/intermediate data/raw -\> versions -\>
-external_data_storage_new/starting/raw
+external_data_storage_new/versions/initial/intermediate data/raw -\>
+versions -\> external_data_storage_new/versions/starting/raw
 
 We can also check the structure of the `external_data_storage_new`
 folder:
@@ -191,12 +198,13 @@ folder:
 ``` r
 
 fs::dir_tree(external_data_storage_new)
-#> /tmp/RtmpZkQ3i8/external_data_storage_new
-#> ├── initial
-#> │   └── intermediate
-#> └── starting
-#>     └── raw
-#>         └── tux_measurements.csv
+#> /tmp/RtmpYeD4M0/external_data_storage_new
+#> └── versions
+#>     ├── initial
+#>     │   └── intermediate
+#>     └── starting
+#>         └── raw
+#>             └── tux_measurements.csv
 ```
 
 ## 4. Downloading data from a public location
@@ -211,7 +219,7 @@ your `resrepo` repository, and should ideally be named
 different sources and place them in the appropriate directory (see
 Section 2 above).
 
-After doing so, you can then use `version_setup` to set up the symlinks
+After doing so, you can then use `version_relink` to set up the symlinks
 to the data as shown in Section 3 above.
 
 You can find an example of an `s0_download_data.Rmd` in the

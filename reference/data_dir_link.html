@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">resrepo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,6 +61,14 @@ it must be empty, as it will be deleted and removed.</p></dd>
 (i.e. where the data will be really stored)</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Links to directories inside the repository (e.g. <code>data/raw</code> to
+<code>versions/starting/raw</code>) are relative, like those made by the git hooks,
+so that they keep working when the repository is moved; links to
+directories outside it (external storage) are absolute. On Windows, links
+are junctions, which are always absolute.</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

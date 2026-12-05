@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Easy git repo management for reproducible science">
-<meta name="description" content="A package to manage git repositories used for research that contain a with a mix of code and data. resrepo is based on a well documented template with clear guidelines on how the repository should be structured, what file naming conventions to use, and how to manage large data that can not be stored in git repositories, encouraging reproducible science. In particular, resrepo provides tools to ensure that data are available and up-to-date both locally and in the cloud, as well as simplifying the process of locating directories within the repository from R scripts.">
-<meta property="og:description" content="A package to manage git repositories used for research that contain a with a mix of code and data. resrepo is based on a well documented template with clear guidelines on how the repository should be structured, what file naming conventions to use, and how to manage large data that can not be stored in git repositories, encouraging reproducible science. In particular, resrepo provides tools to ensure that data are available and up-to-date both locally and in the cloud, as well as simplifying the process of locating directories within the repository from R scripts.">
+<meta name="description" content="A package to manage git repositories used for research that contain a mix of code and data. resrepo is based on a well documented template with clear guidelines on how the repository should be structured, what file naming conventions to use, and how to manage large data that can not be stored in git repositories, encouraging reproducible science. In particular, resrepo provides tools to ensure that data are available and up-to-date both locally and in the cloud, as well as simplifying the process of locating directories within the repository from R scripts.">
+<meta property="og:description" content="A package to manage git repositories used for research that contain a mix of code and data. resrepo is based on a well documented template with clear guidelines on how the repository should be structured, what file naming conventions to use, and how to manage large data that can not be stored in git repositories, encouraging reproducible science. In particular, resrepo provides tools to ensure that data are available and up-to-date both locally and in the cloud, as well as simplifying the process of locating directories within the repository from R scripts.">
 <meta property="og:image" content="https://evolecolgroup.github.io/resrepo/logo.png">
 </head>
 <body>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">resrepo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,11 +60,11 @@
 </div>
 <!-- badges: start -->
 
-</div>
-<div class="section level1">
-<h1 id="research-repository-resrepo">Research repository (resrepo)<a class="anchor" aria-label="anchor" href="#research-repository-resrepo"></a>
-</h1>
+<div class="section level2">
+<h2 id="research-repository-resrepo">Research repository (resrepo)<a class="anchor" aria-label="anchor" href="#research-repository-resrepo"></a>
+</h2>
 <p>The aim of <code>resrepo</code> is to encourage and facilitate good practices when setting up and managing <code>git</code> repositories for scientific research projects. Scientific projects contain both code and data. <code>git</code> is designed to manage software code, but it is not suited to track large data files. There are extensions of <code>git</code>, such as <code>git-lfs</code> and <code>git-annex</code> that can handle data, but they can be complex to set up and difficult to use, especially when sharing your repository among collaborators. <code>resrepo</code> encourages good habits to manage your data alongside your code in plain <code>git</code>, ensuring reproducible science and a tidy repository that can used for publication of your project.</p>
+</div>
 <div class="section level2">
 <h2 id="install-the-library">Install the library<a class="anchor" aria-label="anchor" href="#install-the-library"></a>
 </h2>
@@ -74,13 +74,9 @@
 <div class="section level2">
 <h2 id="overview-of-functionality">Overview of functionality<a class="anchor" aria-label="anchor" href="#overview-of-functionality"></a>
 </h2>
-<p>You can build the vignettes when installing <code>resrepo</code> (note that you will need to have the necessary tools to build vignettes already installed; requirements depend on your OS):</p>
-<pre><code><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/install-deprecated.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"EvolEcolGroup/resrepo"</span>, build_vignette <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre>
-<p>If you built the vignettes, you can read them directly in R. For example, the overview of the workflow can be obtained with:</p>
-<pre><code><span><span class="fu"><a href="https://rdrr.io/r/utils/vignette.html" class="external-link">vignette</a></span><span class="op">(</span><span class="st">"resrepo"</span>, package <span class="op">=</span> <span class="st">"resrepo"</span><span class="op">)</span></span></code></pre>
+<p>There is a vignette that describes the functionality of <code>resrepo</code> in more detail. You can access it <a href="https://evolecolgroup.github.io/resrepo/articles/resrepo.html">here</a> There is also a vignette on <a href="https://evolecolgroup.github.io/resrepo/articles/data_versioning.html">data versioning</a> and on how <a href="https://evolecolgroup.github.io/resrepo/articles/sharing_resrepo.html">to share your repository</a> with collaborators.</p>
 </div>
 </div>
-
   </main><aside class="col-md-3"><div class="license">
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">

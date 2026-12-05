@@ -9,7 +9,6 @@
 <url><loc>https://evolecolgroup.github.io/resrepo/index.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/news/index.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/create_rmd.html</loc></url>
-<url><loc>https://evolecolgroup.github.io/resrepo/reference/data_dir_follow.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/data_dir_ignore.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/data_dir_link.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/find_git_root.html</loc></url>
@@ -19,7 +18,6 @@
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/index.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/init_mirror.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/init_resrepo.html</loc></url>
-<url><loc>https://evolecolgroup.github.io/resrepo/reference/is_data_dir.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/knit_to_results.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/path_relative.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/path_resrepo.html</loc></url>
@@ -28,9 +26,7 @@
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/version_add.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/version_exists.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/version_relink.html</loc></url>
-<url><loc>https://evolecolgroup.github.io/resrepo/reference/version_reset.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/version_setup.html</loc></url>
-<url><loc>https://evolecolgroup.github.io/resrepo/reference/version_setup_cloned.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/reference/version_setup_first.html</loc></url>
 </urlset>
 

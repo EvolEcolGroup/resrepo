@@ -35,13 +35,13 @@
 ## Citation
 
 Manica A (2026). *resrepo: Easy git repo management for reproducible
-science*. R package version 0.3.1,
+science*. R package version 0.3.2,
 <https://evolecolgroup.github.io/resrepo/>.
 
     @Manual{,
       title = {resrepo: Easy git repo management for reproducible science},
       author = {Andrea Manica},
       year = {2026},
-      note = {R package version 0.3.1},
+      note = {R package version 0.3.2},
       url = {https://evolecolgroup.github.io/resrepo/},
     }

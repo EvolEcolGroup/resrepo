@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">resrepo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,10 +51,28 @@
 
 
 <dl><dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
-<dd><p>optional path for the a resrepo; by default, we use the current
-working directory</p></dd>
+<dd><p>the path of the git repository to initialise (or of a
+directory inside it); by default, the working directory</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
+    <p>TRUE if all the files of the template were created or kept</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>In a repository that already has files, nothing is overwritten: the
+files of the template that exist already (e.g. <code>README.md</code>) are kept (and
+listed in a message), and the rules of the template's <code>.gitignore</code> that
+are missing are appended to the existing <code>.gitignore</code>. Only the files
+that <code>init_resrepo()</code> created or changed are committed, so that other
+files (data, secrets, work in progress) are left as they were; a
+<code>.gitignore</code> that had uncommitted changes is left for the user to commit.
+Calling <code>init_resrepo()</code> on a repository that is already versioned (has
+<code>data/version_meta/</code>) stops with an error, to avoid creating real <code>data/raw</code>
+and <code>data/intermediate</code> directories on a fresh clone before
+<code><a href="version_relink.html">version_relink()</a></code>.</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

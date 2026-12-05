@@ -20,3 +20,11 @@ data_dir_link(link_dir, target_dir)
 
   path outside the git repository that we want to link to (i.e. where
   the data will be really stored)
+
+## Details
+
+Links to directories inside the repository (e.g. `data/raw` to
+`versions/starting/raw`) are relative, like those made by the git hooks,
+so that they keep working when the repository is moved; links to
+directories outside it (external storage) are absolute. On Windows,
+links are junctions, which are always absolute.

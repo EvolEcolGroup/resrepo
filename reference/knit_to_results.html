@@ -13,7 +13,7 @@ can be .pdf, .html, .md etc."><meta property="og:image" content="https://evoleco
 
     <a class="navbar-brand me-2" href="../index.html">resrepo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,6 +91,11 @@ the <code>.Rmd</code> file without its extension. If the <code>.Rmd</code> file 
 subdirectory of <code>code/</code>, that subdirectory is kept: the output of
 <code>code/analysis/test.Rmd</code> goes to <code>results/analysis/test/</code>.
 Files directly in <code>code/</code>, or outside it, go to <code>results/&lt;name&gt;/</code>.
+The output of any format is moved (the file that
+<code><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">rmarkdown::render()</a></code> returns), together with the <code>.md</code> and
+<code>.tex</code> files kept by <code>keep_md</code> and <code>keep_tex</code>, and the
+folder of figures (<code>&lt;name&gt;_files</code>). Files with these names that the
+knitting did not write or change are left where they are.
 The repository is the one that holds the <code>.Rmd</code> file, so the result
 does not depend on the working directory, nor on whether the path is
 relative or absolute.</p>

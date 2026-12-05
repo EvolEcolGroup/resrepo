@@ -23,7 +23,9 @@ path_resrepo(path, version = NULL, check_exists = FALSE)
 - version:
 
   version of the data to use (only valid if the path starts with "/data"
-  or the relevant shortcut)
+  or the relevant shortcut). The path is then within that version in
+  `versions`, e.g. `/data/raw/original` with version `starting` becomes
+  `versions/starting/raw/original`.
 
 - check_exists:
 

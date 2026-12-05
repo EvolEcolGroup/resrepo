@@ -45,7 +45,12 @@ The output goes to `results/<name>/`, where `<name>` is the name of the
 `.Rmd` file without its extension. If the `.Rmd` file is in a
 subdirectory of `code/`, that subdirectory is kept: the output of
 `code/analysis/test.Rmd` goes to `results/analysis/test/`. Files
-directly in `code/`, or outside it, go to `results/<name>/`. The
-repository is the one that holds the `.Rmd` file, so the result does not
-depend on the working directory, nor on whether the path is relative or
-absolute.
+directly in `code/`, or outside it, go to `results/<name>/`. The output
+of any format is moved (the file that
+[`rmarkdown::render()`](https://pkgs.rstudio.com/rmarkdown/reference/render.html)
+returns), together with the `.md` and `.tex` files kept by `keep_md` and
+`keep_tex`, and the folder of figures (`<name>_files`). Files with these
+names that the knitting did not write or change are left where they are.
+The repository is the one that holds the `.Rmd` file, so the result does
+not depend on the working directory, nor on whether the path is relative
+or absolute.

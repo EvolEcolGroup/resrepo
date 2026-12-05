@@ -1,6 +1,8 @@
-# Initialise a resrepo
+# Initialise a mirror of a resrepo
 
-Initialise a resrepo, creating all the necessary files and directories.
+Initialise a mirror directory for the resrepo of the working directory:
+a directory named after the repository is created in `path`, with the
+structure of the data directories.
 
 ## Usage
 
@@ -12,5 +14,5 @@ init_mirror(path)
 
 - path:
 
-  optional path for the a resrepo; by default, we use the current
-  working directory
+  the path of the directory in which the mirror is created (it must
+  exist)
