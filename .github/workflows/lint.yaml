@@ -18,24 +18,27 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      MAKEFLAGS: -j2
     steps:
       - uses: actions/checkout@v4
 
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
+          Ncpus: 4
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: |
-            any::devtools
-            any::lintr
+          dependencies: '"hard"'
+          extra-packages: any::lintr
           needs: lint
 
+      - name: Install resrepo for object_usage_linter
+        run: R CMD INSTALL --no-multiarch --no-byte-compile --no-help .
+        shell: bash
+
       - name: Lint
-        run: |
-          devtools::install()
-          lintr::lint_package()
+        run: lintr::lint_package()
         shell: Rscript {0}
         env:
           LINTR_ERROR_ON_LINT: true

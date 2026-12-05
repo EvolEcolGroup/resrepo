@@ -36,6 +36,14 @@ test_that("create links for data directories", {
   ), "the data_dir ") # where the actual data are stored
   # remove the file to allow the link to be created
   fs::file_delete(path_resrepo("/data/raw/blah/problem_file.csv"))
+  # a directory holding only a hidden file is not empty (it used to be deleted)
+  writeLines("secret", path_resrepo("/data/raw/blah/.hidden_file"))
+  expect_error(data_dir_link(
+    link_dir = "/data/raw/blah",
+    target_dir = file.path(mirror_dir, "blah2")
+  ), "already exists and is not empty")
+  expect_true(file.exists(path_resrepo("/data/raw/blah/.hidden_file")))
+  fs::file_delete(path_resrepo("/data/raw/blah/.hidden_file"))
   expect_true(data_dir_link(
     "/data/raw/blah",
     file.path(mirror_dir, "blah2")

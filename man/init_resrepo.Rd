@@ -7,9 +7,25 @@
 init_resrepo(path = ".")
 }
 \arguments{
-\item{path}{optional path for the a resrepo; by default, we use the current
-working directory}
+\item{path}{the path of the git repository to initialise (or of a
+directory inside it); by default, the working directory}
+}
+\value{
+TRUE if all the files of the template were created or kept
 }
 \description{
 Initialise a resrepo, creating all the necessary files and directories.
+}
+\details{
+In a repository that already has files, nothing is overwritten: the
+files of the template that exist already (e.g. \code{README.md}) are kept (and
+listed in a message), and the rules of the template's \code{.gitignore} that
+are missing are appended to the existing \code{.gitignore}. Only the files
+that \code{init_resrepo()} created or changed are committed, so that other
+files (data, secrets, work in progress) are left as they were; a
+\code{.gitignore} that had uncommitted changes is left for the user to commit.
+Calling \code{init_resrepo()} on a repository that is already versioned (has
+\verb{data/version_meta/}) stops with an error, to avoid creating real \code{data/raw}
+and \code{data/intermediate} directories on a fresh clone before
+\code{\link[=version_relink]{version_relink()}}.
 }

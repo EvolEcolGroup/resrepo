@@ -13,11 +13,14 @@ version_add(
   intermediate_description = NULL,
   raw_description = NULL,
   git_branch = NULL,
+  push = TRUE,
   quiet = FALSE
 )
 }
 \arguments{
-\item{path}{The path to the resrepo directory}
+\item{path}{Deprecated, and ignored: \code{version_add()} works on the repository
+of the working directory, like the other versioning functions. It will be
+removed, so that the name of the new version can come first.}
 
 \item{intermediate_new_version}{The name of the new version for the
 intermediate data}
@@ -33,11 +36,15 @@ it will be the current version. Ignored if \code{raw_new_version} is NULL.}
 
 \item{intermediate_description}{A description of the new intermediate version}
 
-\item{raw_description}{A description of the new raw version. Ignored if
-\code{raw_new_version} is NULL.}
+\item{raw_description}{A description of the new raw version, required if
+\code{raw_new_version} is given. Ignored if \code{raw_new_version} is NULL.}
 
 \item{git_branch}{The name of the git branch to create. If NULL, it will be
-the same as \code{new_version}}
+the same as \code{intermediate_new_version}}
+
+\item{push}{If TRUE (the default), push the new branch to the \code{origin}
+remote, if there is one. If FALSE, the version is created locally only,
+and no git credentials are needed.}
 
 \item{quiet}{If TRUE, suppress messages}
 }
@@ -53,5 +60,21 @@ links to the new directories. The new version will be called \code{version_name}
 \code{intermediate_new_version} and \code{raw_new_version} will be sanitised to remove
 spaces and other characters that are not allowed in directory names. If the
 sanitised version is different from the original version, a warning will be
-issued.
+issued. Names starting with \code{.}, file-system reserved names, and the
+metadata file names \code{raw_in_use} and \code{intermediate_in_use} are refused. The
+new versions must not exist already in \code{versions} or \code{data/version_meta}.
+
+The data are copied first; then the git branch is created, the links are
+updated and the meta files committed; the branch is pushed last. If any
+step before the push fails (or is interrupted), \code{version_add()} undoes
+what it did: it returns to the branch it started from, deletes the new
+branch, and removes the new version directories and meta files; the
+original error is kept, and anything that could not be undone is listed
+in a warning. It must be run on a branch (not on a detached HEAD). If the
+push fails, the version is kept, with a warning, and the branch can be
+pushed later.
+
+Each version is described in \verb{data/version_meta/<version>.meta}. If the
+raw and intermediate versions have the same name, that file has one row
+for each.
 }

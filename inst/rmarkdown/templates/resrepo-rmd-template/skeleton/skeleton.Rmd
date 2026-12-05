@@ -98,10 +98,16 @@ printing of the R code that generated the plot.
 ## Recording R environment
 
 Part of ensuring our workflow is reproducible is to keep track of the R environment.
-We will automatically save our R environment into a file called `r_environment.json`.
+We will automatically save our R environment into a file called
+`renv_<name of this file>.json` in `output_dir`.
 
 ```{r save-r-environment}
-filename_rmd <- rstudioapi::getSourceEditorContext()$path
+# the name of the Rmd being knitted (this also works outside RStudio)
+filename_rmd <- knitr::current_input()
+# when the chunk is run in RStudio rather than knitted, use the open file
+if (is.null(filename_rmd)) {
+  filename_rmd <- rstudioapi::getSourceEditorContext()$path
+}
 filename_renv <- paste0(output_dir, "/renv_",
                         tools::file_path_sans_ext(basename(filename_rmd)),
                         ".json")

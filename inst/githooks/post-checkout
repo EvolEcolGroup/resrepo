@@ -1,24 +1,51 @@
 #!/bin/bash
+# installed by resrepo: keeps data/raw and data/intermediate linked to the
+# versions in use
 
 set -e  # Exit immediately if a command exits with a non-zero status.
+
+# run the hook that was here before resrepo installed its own (e.g. one from
+# git-lfs), kept as <hook>.local; its exit status is returned at the end
+local_status=0
+if [[ -x "$0.local" ]]; then
+  "$0.local" "$@" || local_status=$?
+fi
+
+# do nothing on a file checkout (e.g. git checkout -- README.md)
+if [[ "${3:-1}" == "0" ]]; then
+  exit $local_status
+fi
+
+# do nothing in a repository (or a commit) that is not versioned by resrepo,
+# e.g. when the hooks are shared through core.hooksPath
+if [[ ! -f ./data/version_meta/raw_in_use.meta ]]; then
+  exit $local_status
+fi
+
+# on an initial checkout (such as git worktree add), versions/ is not linked
+# yet; let the checkout finish cleanly and remind the user to relink
+if [[ "${1:-}" =~ ^0+$ && ! -e ./versions ]]; then
+  echo "Note: 'versions' does not exist here yet; run version_relink() to link your data"
+  exit $local_status
+fi
 
 # test whether we are on windows
 windows() { [[ -n "$WINDIR" ]]; }
 
-# Read the current version from the file
-# TODO this needs to read the second row and split by comma and remove ""
-VERSION_RAW=$(<./data/version_meta/raw_in_use.meta)
-VERSION_INTERMEDIATE=$(<./data/version_meta/intermediate_in_use.meta)
+# Read the current version from the file, stripping CR/LF so files committed
+# on Windows also work on Unix
+VERSION_RAW=$(tr -d '\r\n' < ./data/version_meta/raw_in_use.meta)
+VERSION_INTERMEDIATE=$(tr -d '\r\n' < ./data/version_meta/intermediate_in_use.meta)
 
-# Check that the raw version directory exists
-if [[ ! -d ./versions/$VERSION_RAW ]]; then
-  echo "Error: the version $VERSION_RAW does not exist!" >&2
+# Check that the raw version directory and its raw/ subdirectory exist
+if [[ ! -d "./versions/$VERSION_RAW/raw" ]]; then
+  echo "Error: the raw version $VERSION_RAW does not exist!" >&2
   exit 1
 fi
 
-# Check that the intermediate version directory exists
-if [[ ! -d ./versions/$VERSION_INTERMEDIATE ]]; then
-  echo "Error: the version $VERSION_INTERMEDIATE does not exist!" >&2
+# Check that the intermediate version directory and its intermediate/ subdirectory exist
+if [[ ! -d "./versions/$VERSION_INTERMEDIATE/intermediate" ]]; then
+  echo "Error: the intermediate version $VERSION_INTERMEDIATE does not exist!" >&2
   exit 1
 fi
 
@@ -27,7 +54,7 @@ if [[ -d ./data/raw && ! -L ./data/raw ]]; then
   echo "Error: data/raw should not be a directory, but a symbolic link to a directory" >&2
   exit 1
 fi
-if  [[ -d ./data/intermediate && ! -L ./data/intermediate ]]; then
+if [[ -d ./data/intermediate && ! -L ./data/intermediate ]]; then
   echo "Error: data/intermediate should not be a directory, but a symbolic link to a directory" >&2
   exit 1
 fi
@@ -38,18 +65,15 @@ rm -rf data/intermediate
 
 # create the links (overwrite them if they exist already)
 if windows; then
-  original_folder=$(cygpath -w "./versions/$VERSION_RAW/raw") 
+  original_folder=$(cygpath -w "./versions/$VERSION_RAW/raw")
   create_link_new_folder=$(cygpath -w "data/raw")
   cmd <<< "mklink /j \"${create_link_new_folder}\" \"${original_folder}\"" > /dev/null
-  original_folder=$(cygpath -w "./versions/$VERSION_INTERMEDIATE/intermediate") 
+  original_folder=$(cygpath -w "./versions/$VERSION_INTERMEDIATE/intermediate")
   create_link_new_folder=$(cygpath -w "data/intermediate")
   cmd <<< "mklink /j \"${create_link_new_folder}\" \"${original_folder}\"" > /dev/null
-#  MSYS=winsymlinks:nativestrict ln -sfn ../versions/$VERSION_RAW/raw data/raw
-#  MSYS=winsymlinks:nativestrict ln -sfn ../versions/$VERSION_INTERMEDIATE/intermediate data/intermediate
-
 else
-  ln -sfn ../versions/$VERSION_RAW/raw data/raw
-  ln -sfn ../versions/$VERSION_INTERMEDIATE/intermediate data/intermediate
+  ln -sfn "../versions/$VERSION_RAW/raw" data/raw
+  ln -sfn "../versions/$VERSION_INTERMEDIATE/intermediate" data/intermediate
 fi
 echo "Links updated"
-exit 0
+exit $local_status

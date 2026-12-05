@@ -15,6 +15,11 @@
 #' subdirectory of \code{code/}, that subdirectory is kept: the output of
 #' \code{code/analysis/test.Rmd} goes to \code{results/analysis/test/}.
 #' Files directly in \code{code/}, or outside it, go to \code{results/<name>/}.
+#' The output of any format is moved (the file that
+#' \code{rmarkdown::render()} returns), together with the \code{.md} and
+#' \code{.tex} files kept by \code{keep_md} and \code{keep_tex}, and the
+#' folder of figures (\code{<name>_files}). Files with these names that the
+#' knitting did not write or change are left where they are.
 #' The repository is the one that holds the \code{.Rmd} file, so the result
 #' does not depend on the working directory, nor on whether the path is
 #' relative or absolute.
@@ -62,13 +67,42 @@ knit_to_results <- function(input_file, encoding, envir = parent.frame(),
   )
   # code from file_path_sans_ext in the {tools} package.
 
-  ## run the rmarkdown render function
-  rmarkdown::render(
-    input = input_file,
-    envir = envir,
-    output_file = input_file_no_ext # file name stays the same,
-    # folder stays the same
+  ## run the rmarkdown render function (output_file is not given, as
+  ## rmarkdown would read the last part of a name with a dot, e.g. ".v2" in
+  ## "s01.v2", as its extension, and write a file "s01.v2" with no extension)
+  ## note the files already in the folders where render() may write (that
+  ## of the input, and the working directory) with their modification
+  ## times, to tell the files it writes from the user's files with the same
+  ## names (comparing times with the start of the knitting would depend on
+  ## the clock and on how finely the file system stores times)
+  watch_dirs <- unique(c(dirname(input_file), getwd()))
+  files_before <- list.files(watch_dirs, full.names = TRUE)
+  mtimes_before <- stats::setNames(
+    file.mtime(files_before),
+    normalizePath(files_before, winslash = "/")
   )
+  # also snapshot files inside any pre-existing *_files folders so a user's
+  # <name>_files directory that knitting did not write to is left alone
+  files_dirs_before <- files_before[
+    dir.exists(files_before) & endsWith(files_before, "_files")
+  ]
+  nested_before <- list.files(
+    files_dirs_before,
+    full.names = TRUE, recursive = TRUE, all.files = TRUE
+  )
+  nested_mtimes_before <- stats::setNames(
+    file.mtime(nested_before),
+    normalizePath(nested_before, winslash = "/", mustWork = FALSE)
+  )
+  output_path <- rmarkdown::render(
+    input = input_file,
+    envir = envir
+  )
+  ## find the outputs where render() put them, under the name it gave them:
+  ## it replaces spaces and other shell characters with "-" ("my file.Rmd"
+  ## gives "my-file.html"), and may write to the working directory
+  out_dir <- dirname(output_path)
+  out_name <- tools::file_path_sans_ext(basename(output_path))
 
   ## Now we need to move the output files to the /results/fname folder
 
@@ -97,50 +131,81 @@ knit_to_results <- function(input_file, encoding, envir = parent.frame(),
   ## move the output file AND the associated folder
   # of images over to the output directory
 
-  ## FILES TO MOVE: fname.md or fname.pdf or fname.html etc
-  # inputFile
-  cur_file_regex <- paste0(
-    input_file_no_ext,
-    "(\\.html|\\.pdf|\\.md|\\.docx)$"
+  ## escape the regular expression characters in the file name (e.g. the "."
+  ## in "s01.v2"), and anchor the patterns below at the start of the name, so
+  ## that only the outputs of this file are matched (not e.g. "notes_test.md"
+  ## when knitting "test.Rmd")
+  name_regex <- gsub(
+    "([.|()\\^{}+$*?\\[\\]\\\\])", "\\\\\\1", out_name,
+    perl = TRUE
   )
-  ## create a regexp to find the output file
-  # cur_file_regex
 
-  cur_files <- file.path(
-    cur_dir,
-    list.files(cur_dir,
-      pattern = cur_file_regex
-    )
-  ) # current filepaths
-  new_files <- file.path(
-    new_dir,
-    list.files(cur_dir,
-      # where they should go to
-      pattern = cur_file_regex
-    )
+  ## FILES TO MOVE: the output that render() returned, whatever its format
+  ## (.html, .pdf, .docx, but also .pptx, .odt, .rtf, .epub...), and the
+  ## files that some formats keep next to it: fname.md (keep_md, or the
+  ## main output of github_document, whose .html is a preview), fname.tex
+  ## (keep_tex), fname.html, fname.pdf and fname.docx
+  cur_file_regex <- paste0(
+    "^", name_regex,
+    "(\\.html|\\.pdf|\\.md|\\.docx|\\.tex)$"
   )
+  ## the other files are moved only if this knitting wrote them (not, e.g.,
+  ## a fname.tex written by the user)
+  extra_files <- list.files(out_dir, pattern = cur_file_regex)
+  extra_paths <- normalizePath(file.path(out_dir, extra_files), winslash = "/")
+  # new files, or files that the knitting changed
+  written <- !extra_paths %in% names(mtimes_before) |
+    file.mtime(extra_paths) != mtimes_before[extra_paths]
+  extra_files <- extra_files[written]
+  output_files <- union(basename(output_path), extra_files)
+  output_files <- output_files[file.exists(file.path(out_dir, output_files))]
+  cur_files <- file.path(out_dir, output_files) # current filepaths
+  new_files <- file.path(new_dir, output_files) # where they should go to
   base::file.rename(cur_files, new_files) # MOVES files
 
   ## FOLDER TO MOVE: fname_files
-  cur_folder_regex <- paste0(input_file_no_ext, "_files$")
+  cur_folder_regex <- paste0("^", name_regex, "_files$")
   # cur_folder_regex
-  cur_folder <- file.path(cur_dir, list.files(cur_dir,
+  cur_folder <- file.path(out_dir, list.files(out_dir,
     # folder to move
     pattern = cur_folder_regex
   ))
   # if no match, cur_folder is just an empty character vector
   if (length(cur_folder) != 0) {
-    ## can't just rename a folder (in windows) so we'll copy and delete instead
-    base::file.copy(cur_folder, new_dir,
-      recursive = TRUE
-    ) # copies files to results
-    fs::file_delete(cur_folder) # deletes originals
+    # only move <name>_files if this knitting created it or wrote/changed
+    # files inside it
+    cur_folder_norm <- normalizePath(cur_folder, winslash = "/")
+    folder_existed <- cur_folder_norm %in% names(mtimes_before)
+    folder_written <- !folder_existed
+    if (folder_existed) {
+      nested_after <- list.files(
+        cur_folder,
+        full.names = TRUE, recursive = TRUE, all.files = TRUE
+      )
+      nested_after_norm <- normalizePath(
+        nested_after,
+        winslash = "/", mustWork = FALSE
+      )
+      folder_written <- any(
+        !nested_after_norm %in% names(nested_mtimes_before) |
+          file.mtime(nested_after_norm) !=
+            nested_mtimes_before[nested_after_norm],
+        na.rm = TRUE
+      )
+    }
+    if (folder_written) {
+      ## can't just rename a folder (in windows) so copy and delete instead
+      base::file.copy(cur_folder, new_dir,
+        recursive = TRUE
+      ) # copies files to results
+      fs::file_delete(cur_folder) # deletes originals
+    }
   }
 
   # rename the md file to README for GitHub display
   if (rename_md == TRUE) {
     md_file <- list.files(new_dir,
-      pattern = paste0(input_file_no_ext, ".md")
+      pattern = paste0("^", name_regex, "\\.md$")
     )
     # check if there is a .md file in the new directory
     if (length(md_file) > 0) {
