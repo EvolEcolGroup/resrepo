@@ -275,10 +275,10 @@ we have switched to a new branch in the git repository called
 
 git2r::branches()
 #> $main
-#> [5c697c] (Local) main
+#> [b377ca] (Local) main
 #> 
 #> $new_filtering
-#> [d07d3e] (Local) (HEAD) new_filtering
+#> [9a7a07] (Local) (HEAD) new_filtering
 ```
 
 Now `data/raw` and `data/intermediate` are symlinks to the
@@ -842,7 +842,7 @@ file.rename(
 #> [1] TRUE
 
 fs::dir_tree(new_external_data_storage)
-#> /tmp/RtmpvS4j1s/new_external_data_storage
+#> /tmp/Rtmp0bgkfz/new_external_data_storage
 #> └── versions
 #>     ├── initial
 #>     │   └── intermediate
@@ -872,7 +872,7 @@ the new location of our data.
 ``` r
 
 fs::dir_tree(new_external_data_storage)
-#> /tmp/RtmpvS4j1s/new_external_data_storage
+#> /tmp/Rtmp0bgkfz/new_external_data_storage
 #> └── versions
 #>     ├── initial
 #>     │   └── intermediate
@@ -933,7 +933,7 @@ write.csv("blah", path_resrepo("/data/raw/original/my_new_file1.csv"),
 )
 
 fs::dir_tree(new_external_data_storage)
-#> /tmp/RtmpvS4j1s/new_external_data_storage
+#> /tmp/Rtmp0bgkfz/new_external_data_storage
 #> └── versions
 #>     ├── initial
 #>     │   └── intermediate
