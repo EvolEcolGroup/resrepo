@@ -7,18 +7,19 @@ paragraph, status and next steps are copied into the issue
 
 ## resrepo: dramanica/claude_jobs#20
 
-Code review of resrepo (research git repositories with versioned data), and the decisions it raised.
+Code review of resrepo (research git repositories with versioned data), and follow-up maintenance on `dev`.
 
-**Status.** PR #64 (`codereview` -> `dev`) has been merged into `dev` and
-released on `main` as `0.3.2`, and `dev` has been synced with `main` and
-bumped to `0.3.2.9000`. All November review fixes, 12 decisions, December
-stress-testing fixes, CI speedups, and cross-platform CI fixes are now on
-`main` and `dev`. Report: `dev_notes/code_review_2026-11.md`; next steps:
+**Status.** `main` is released at `v0.3.2` (PR #64); `dev` is at `0.3.2.9002`
+after merging PR #65 (repeated-name errors & tests, closing `#57`) and PR #66
+(read-only `version_doctor()`, closing `#56`), plus closing `#62` (fixed in
+`v0.3.2`). All 8 CI checks pass across Ubuntu, macOS, Windows, no-suggests,
+pkgdown, and lint. Report: `dev_notes/code_review_2026-11.md`; next steps:
 `dev_notes/handover.md`.
 
 Not fixed: 10 minor findings from November, listed in the report; no decision
-is pending.
+is pending. Remaining open repo issues: `#59` (raw-data versioning vignette)
+and `#22` (cheatsheet).
 
 **Next steps**
 - [ ] **P3** [claude] The 10 minor findings in the report (e.g. the hidden `git_merge` chunk of `data_versioning`, the `\VignetteIndexEntry` of `sharing_resrepo`).
-- [ ] **P3** [cleanup] Delete the merged branches `codereview` and `fix_knit_subdir`, and `/media/andrea/annex/tmp/claude/resrepo/` on laptopX1.
+- [ ] **P3** [cleanup] Delete `/media/andrea/annex/tmp/claude/resrepo/` on laptopX1.

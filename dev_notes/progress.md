@@ -2,6 +2,21 @@
 
 <!-- Add new entries at the top of progress.md, under its title. Never rewrite old entries. -->
 
+## 2026-12-05 (laptopX1gen14): closed #62, #57 and #56; added version_doctor()
+
+- **Done:** closed `#62` (already fixed in PR #63 / `v0.3.2`). Clarified
+  existing-version errors in `version_add()` and added tests for deleting a
+  version's branch and reusing its name (PR #65 -> `dev`, `0.3.2.9001`;
+  closed `#57`). Added exported read-only `version_doctor()` with 70 test
+  expectations to diagnose versioning issues and point to `version_relink()`
+  (PR #66 -> `dev`, `0.3.2.9002`; closed `#56`).
+- **Where:** `dev` (`79390cc`, `0.3.2.9002`, pushed); feature branches deleted.
+- **Result:** all 8 CI checks passed on both PR #65 and PR #66 across Ubuntu
+  (devel/release/oldrel-1), macOS, Windows, no-suggests, pkgdown, and lint.
+- **Decisions:** add tests + clarify error for `#57`, implement read-only
+  `version_doctor()` for `#56` (Andrea, 5 Dec).
+- **Notes changed:** `summary.md`, `handover.md`, `progress.md`.
+
 ## 2026-12-05 (laptopX1gen14): released 0.3.2 on main, dev bumped to 0.3.2.9000
 
 - **Done:** merged PR #64 (`codereview` -> `dev`), merged `dev` into `main`
