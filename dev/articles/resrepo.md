@@ -154,7 +154,7 @@ that your working directory is set within the `git` repository:
 ``` r
 
 getwd()
-#> [1] "/tmp/Rtmp0DNn84/resrepo_example"
+#> [1] "/tmp/RtmpJaBtVu/resrepo_example"
 ```
 
 We can now initialise the repository:
