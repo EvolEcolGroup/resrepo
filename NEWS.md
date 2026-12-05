@@ -70,6 +70,9 @@
   files
 * `version_add()` refuses dot-prefixed names, `raw_in_use`/`intermediate_in_use`,
   non-scalar or `NA` names, and names already present in `data/version_meta/`
+* git hooks: fix CRLF line endings in `*_in_use.meta`, verify `raw/` and
+  `intermediate/` subdirectories exist, skip file checkouts (`git checkout --`),
+  and let `git worktree add` succeed before `version_relink()`
 
 # resrepo 0.3.1
 

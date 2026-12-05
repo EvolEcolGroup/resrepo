@@ -1133,3 +1133,69 @@ test_that("version_add refuses invalid, colliding and historical names", {
     expect_true(grepl("original v2", paste(v2_meta, collapse = " ")))
   })
 })
+
+test_that("git hooks handle CRLF, missing subdirs, file checkouts, worktrees", {
+  skip_on_os("windows")
+  skip_if(Sys.which("git") == "")
+  h_dir <- file.path(tempdir(), "resrepo_hook_edges")
+  wt_dir <- file.path(tempdir(), "resrepo_hook_wt")
+  for (d in c(h_dir, wt_dir)) {
+    if (dir.exists(d)) {
+      fs::dir_delete(d)
+    }
+  }
+  dir.create(h_dir)
+  withr::defer(fs::dir_delete(h_dir))
+  withr::defer(if (dir.exists(wt_dir)) fs::dir_delete(wt_dir))
+  h_repo <- git2r::init(h_dir, branch = "main")
+  git2r::config(h_repo, user.name = "Test", user.email = "test@example.org")
+  withr::with_dir(h_dir, {
+    init_resrepo()
+    version_setup(quiet = TRUE)
+    version_add(
+      intermediate_new_version = "v2",
+      intermediate_description = "v2", push = FALSE, quiet = TRUE
+    )
+    # 1. CRLF in *_in_use.meta (e.g. committed on Windows) still works
+    writeBin(charToRaw("starting\r\n"), "data/version_meta/raw_in_use.meta")
+    writeBin(charToRaw("v2\r\n"), "data/version_meta/intermediate_in_use.meta")
+    git2r::add(path = "data/version_meta")
+    git2r::commit(message = "CRLF meta")
+    expect_identical(
+      system2("git", c("checkout", "main"), stdout = FALSE, stderr = FALSE),
+      0L
+    )
+    expect_identical(
+      system2("git", c("checkout", "v2"), stdout = FALSE, stderr = FALSE),
+      0L
+    )
+    expect_identical(get_versions_in_use()$intermediate, "v2")
+    # 2. git worktree add succeeds cleanly before versions/ is linked there
+    wt_status <- system2(
+      "git", c("worktree", "add", shQuote(wt_dir), "main"),
+      stdout = FALSE, stderr = FALSE
+    )
+    expect_identical(wt_status, 0L)
+    # 3. file checkout (git checkout -- README.md) is skipped even without
+    # the versions directory available
+    versions_bak <- file.path(tempdir(), "resrepo_hook_versions_bak")
+    if (dir.exists(versions_bak)) {
+      fs::dir_delete(versions_bak)
+    }
+    withr::defer(if (dir.exists(versions_bak)) fs::dir_delete(versions_bak))
+    fs::file_move("versions", versions_bak)
+    writeLines("edited", "README.md")
+    expect_identical(system2(
+      "git", c("checkout", "--", "README.md"),
+      stdout = FALSE, stderr = FALSE
+    ), 0L)
+    fs::file_move(versions_bak, "versions")
+    # 4. missing intermediate/ subdirectory inside versions/v2 fails loudly
+    fs::dir_delete("versions/v2/intermediate")
+    system2("git", c("checkout", "main"), stdout = FALSE, stderr = FALSE)
+    expect_false(identical(system2(
+      "git", c("checkout", "v2"),
+      stdout = FALSE, stderr = FALSE
+    ), 0L))
+  })
+})
