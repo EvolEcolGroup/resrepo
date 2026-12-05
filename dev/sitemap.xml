@@ -6,8 +6,8 @@
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/articles/sharing_resrepo.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/authors.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/index.html</loc></url>
+<url><loc>https://evolecolgroup.github.io/resrepo/dev/news/index.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/create_rmd.html</loc></url>
-<url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/data_dir_follow.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/data_dir_ignore.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/data_dir_link.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/find_git_root.html</loc></url>
@@ -17,7 +17,6 @@
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/index.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/init_mirror.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/init_resrepo.html</loc></url>
-<url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/is_data_dir.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/knit_to_results.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/path_relative.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/path_resrepo.html</loc></url>
@@ -26,9 +25,7 @@
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/version_add.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/version_exists.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/version_relink.html</loc></url>
-<url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/version_reset.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/version_setup.html</loc></url>
-<url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/version_setup_cloned.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/resrepo/dev/reference/version_setup_first.html</loc></url>
 </urlset>
 

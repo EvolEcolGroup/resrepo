@@ -21,9 +21,11 @@ version_setup(quiet = FALSE, resources_path = NULL)
 
 - resources_path:
 
-  The path to the directory where the "versions", the directory
-  containing versioned data, will be stored. If NULL (the default),
-  "versions" is placed at the root of the repository.
+  The path to a directory outside the repository, where "versions", the
+  directory containing versioned data, will be created (as
+  `<resources_path>/versions`, or `resources_path` itself if it is
+  called `versions`), and linked to from the repository. If NULL (the
+  default), "versions" is placed at the root of the repository.
 
 ## Value
 

@@ -21,5 +21,5 @@ get_versions_in_use(check_links = TRUE)
 
 ## Value
 
-A data.frame with columns, `raw` and `intermediate`, which are the
-versions of the raw and intermediate data currently in use.
+A list with elements `raw` and `intermediate`, which are the versions of
+the raw and intermediate data currently in use.
