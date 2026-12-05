@@ -2,12 +2,12 @@
 
 ## Summary
 
-- **Branch:** `codereview` (local, not pushed), from `dev` at `df64f6d`
-  (Merge pull request #63).
-- **Fix commits:** 22: 17 from the review (13 with a regression test, 4
-  documentation or messages only), then 5 after the verifying agents'
-  reports (three corrections of earlier fixes, a stronger test, and a
-  further bug in `knit_to_results()`).
+- **Branch:** `codereview` (15 new commits ahead of `origin/codereview`), from
+  `dev` at `df64f6d` (Merge pull request #63).
+- **Fix commits:** 22 from the initial review, plus 15 from the December 2026
+  stress-testing pass (`5c8537d`..`0e8bb78`: 12 fixes, 1 test warning fix
+  `aceb15d`, and 2 corrections `566f7b5`, `0e8bb78` found by a separate
+  verifying agent).
 - **Decision commits:** 14, after Andrea took the 12 decisions on 18 Nov
   2026: one per decision (11 with a regression test, 1 removal) and two
   lint fixes; then 10 corrections after a verifying agent's report (one
@@ -24,20 +24,20 @@ nest a copy inside an existing version.
 
 ## Verification
 
-Run on the tip of `codereview` (`2bf57de`, after the review fixes, the
-decisions and their corrections), installed with `R CMD INSTALL` into its
-own library, R 4.6.1 on laptopX1, 18 Nov 2026. (At `5dff711`, the end of
-the review fixes, the suite had 128 expectations, all passing.)
+Run on the tip of `codereview` (`0e8bb78`, after the December 2026
+stress-testing fixes and corrections), installed with `R CMD INSTALL` into its
+own library, R 4.5.2 on `laptopX1gen14`, 5 Dec 2026. (Earlier baseline at
+`2bf57de` on laptopX1 had 211 expectations, all passing.)
 
 | Check | Result |
 |---|---|
-| Full test suite (`NOT_CRAN=true`, installed package) | 211 expectations, 0 failures, 0 errors, nothing skipped (`test_data_dir_follow_ignore.R`, always skipped on `dev`, was removed with its functions in `8c26a2d`) |
-| Same suite on `dev` (`df64f6d`), before the fixes | 87 expectations, 0 failures; same file skipped |
-| `lintr::lint_package()` | no lints |
-| Rd examples (`devtools::run_examples(run_donttest = TRUE)`) | nothing to run: no Rd file has `\examples` |
-| Vignettes (`resrepo`, `data_versioning`, `sharing_resrepo`), rendered with the installed tip | all render; `sharing_resrepo` now makes the links, with the `versions/` layout of decision 3. One warning, as before: its `\VignetteIndexEntry` differs from its title |
-| Each test fails on the code before its fix, and passes on the fix | checked for every commit with a test, by the author and again by a separate verifying agent (see below) |
-| Windows, macOS, other R versions | not run: CI runs only on `main`, `dev` and PRs into them, so not on `codereview` (pushed without a PR). `b564e56` relies on `fs::path_real()` resolving the Windows junctions made by the hooks (expected, as libuv resolves them, but untested): push the branch and check the windows-latest job before merging |
+| Full test suite (`NOT_CRAN=true`, at `0e8bb78`) | 249 expectations passed, 0 failures, 0 non-PDF warnings. The 4 existing PDF-knitting tests (`test_version_relink.R`:40, 170; `test_versioning.R`:40, 960) could not complete here because `pdflatex` is not installed on `laptopX1gen14` |
+| Same suite on `dev` (`df64f6d`), before the fixes | 87 expectations, 0 failures; `test_data_dir_follow_ignore.R` skipped |
+| `lintr::lint_package()` | 0 lints |
+| Rd examples (`devtools::run_examples(run_donttest = TRUE)`) | ran 19 files cleanly (no Rd file has `\examples`) |
+| Vignettes (`resrepo`, `data_versioning`, `sharing_resrepo`) | rendered cleanly at `2bf57de` on laptopX1; not re-rendered on `laptopX1gen14` (no `pdflatex`) |
+| Each test fails on the code before its fix, and passes on the fix | checked for every commit with a test, including all 15 December 2026 commits (`5c8537d`..`0e8bb78`), by a separate verifying agent in an isolated worktree |
+| Windows, macOS, other R versions | not run: CI runs only on `main`, `dev` and PRs into them, so not on `codereview`. Push and run CI (including Windows junctions and Git Bash hooks, now also `post-commit` and `post-rewrite`) before merging |
 
 Exceptions to "each test fails before the fix": `48916d6` and `e62700d` have
 no test (the changed code runs only in interactive sessions: `interactive()`
@@ -137,6 +137,25 @@ the commits, which keep the 7.3.3 output.
 - A repository whose `DESCRIPTION` says `Package: resrepo` is refused, whatever
   its folder's name (`5ad3257`).
 
+### Changes from the December 2026 stress-testing fixes
+
+- `version_setup()` and `version_relink()` now install `post-commit` and
+  `post-rewrite` hooks alongside `post-checkout` and `post-merge`, so
+  conflicted merge commits, rebases, reverts and cherry-picks keep data links
+  in sync (`72140e8`).
+- `version_relink()` now works uniformly across link states (including
+  repairing a single missing link, replacing stale/absolute links, and
+  switching back to a local `versions/` with `resources_path = NULL`), and
+  skips committing `.gitignore` on a detached HEAD (`50924b8`, `566f7b5`).
+- `init_resrepo()` refuses repositories that already have `data/version_meta/`
+  (`79bfb52`).
+- `version_add()` refuses dot-prefixed names, `raw_in_use`,
+  `intermediate_in_use`, and names already present in `data/version_meta/`
+  (`3867317`).
+- `path_resrepo(..., version = )` accepts `"data/..."` without a leading `/`
+  and maps bare `"/data"` to `versions/<version>`, while rejecting non-data
+  prefixes like `"/data_extra"` (`f1fa93c`).
+
 ## Fixes by area
 
 ### Data versioning
@@ -217,6 +236,30 @@ The same agent then checked these corrections: every test fails before and
 passes after, and its probes (interrupts during `version_add()`, reserved
 names with local and external `versions/`, shared hooks, relative
 `resources_path` from a subdirectory, fast knits) pass at the tip.
+
+### Stress-testing fixes (December 2026)
+
+Adversarial multi-step testing of `codereview` (`f3b2554`) found 12 further
+ways to break a repository. Each was fixed in its own commit, then verified by
+a separate agent in an isolated worktree (all tests confirmed to fail before
+their fix and pass after), which found 2 more edge cases fixed in `566f7b5`
+and `0e8bb78` (also verified fail-before / pass-after).
+
+- [ ] `5c8537d` · `init_resrepo()`, `version_setup()`, `version_add()`, `version_relink()` — passing absolute paths to `git2r::add()` left files untracked whenever the repository path contained regex metacharacters such as `(`, `[` or `+` *[high]*
+- [ ] `b465d81` · `data_dir_link()` — directories containing only hidden files were treated as empty and recursively deleted *[high: data loss]*
+- [ ] `3867317` · `version_exists()`, `version_add()` — dot-prefixed names (with a valid `git_branch`) succeeded and locked the repo; `raw_in_use`/`intermediate_in_use` collided with state files; `NA`/vector names gave raw errors; historical `.meta` files could be overwritten *[high]*
+- [ ] `24cedcb` · git hooks (`post-checkout`, `post-merge`) — CRLF in `*_in_use.meta` broke Unix hooks; missing `raw/` or `intermediate/` subdirs created dangling links; `git checkout -- <file>` triggered the hook; `git worktree add` failed before `version_relink()` *[high]*
+- [ ] `72140e8` · git hooks (`post-commit`, `post-rewrite`), `add_git_hooks()` — resolving a merge conflict on `*_in_use.meta`, rebasing a version branch onto updated `main`, or running `git revert` silently left data links pointing to the wrong version *[high: silent wrong-version data]*
+- [ ] `50924b8` · `version_relink()` — partial failure on a clone left `/versions` wedging retries; single missing links or dangling `/versions` failed; `version_reset()` left stale/old-absolute links broken; switching back to local `versions/` was refused; detached HEAD created orphaned `.gitignore` commits *[high]*
+- [ ] `566f7b5` · `version_relink()` — correction of `50924b8`: check regular files before touching `/versions` or `create = TRUE`, and stop cleanly on a broken `/versions` link with `resources_path = NULL, create = TRUE` *[medium]*
+- [ ] `1cc974b` · `version_setup()` — missing `data/raw` or `.gitignore`, pre-ignored `data/raw`/`data/intermediate` (skipped `add_git_hooks()`), and read-only (`chmod 555`) raw data subdirs broke setup half-way *[medium]*
+- [ ] `aceb15d` · test of `1cc974b` — capture both already-ignored warnings in `test_versioning.R` *[test only]*
+- [ ] `79bfb52` · `init_resrepo()` — running on a freshly cloned versioned repository created real `data/raw/` and `data/intermediate/` directories and broke `version_relink()` *[medium]*
+- [ ] `73c3b15` · `find_git_root()` — non-existent path looped ~1,300 times emitting warnings until `PATH_MAX` *[low]*
+- [ ] `f46c266` · `create_rmd()` — failed when parent subdirectories of `filename` did not exist yet *[low]*
+- [ ] `6caa0f3` · `knit_to_results()` — moved and deleted pre-existing user `<name>_files/` folders untouched by knitting *[low–medium]*
+- [ ] `0e8bb78` · `knit_to_results()` — correction of `6caa0f3`: handle broken symlinks inside pre-existing `<name>_files/` folders without `NA` crash *[low]*
+- [ ] `f1fa93c` · `path_resrepo()` — `version =` matched `/data_extra`, mapped bare `/data` to `versions/<v>/data`, rejected `data/raw` without leading `/`, and `check_exists = TRUE` on a vector used `any()` instead of `all()` *[low]*
 
 ## Decisions taken
 
