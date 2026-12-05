@@ -161,7 +161,13 @@ version_relink_impl <- function(quiet = FALSE, resources_path = NULL,
   # <resources_path>/versions (resources_path itself if called versions)
   if (is.null(resources_path)) {
     versions_path <- path_resrepo("versions")
-    if (fs::is_link(versions_path) && !dir.exists(versions_path)) {
+    # check target via path_real(): on Windows, dir.exists() can return TRUE
+    # for a broken junction whose target was deleted
+    link_broken <- fs::is_link(versions_path) && !tryCatch(
+      dir.exists(fs::path_real(versions_path)),
+      error = function(e) FALSE
+    )
+    if (link_broken) {
       stop(
         "The link ", versions_path, " is broken; supply resources_path ",
         "or remove the broken link before relinking."

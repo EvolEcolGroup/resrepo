@@ -87,8 +87,13 @@ link_points_to <- function(link, target) {
     return(FALSE)
   }
   # resolve all links in both paths, and compare the real directories
-  identical(
-    as.character(fs::path_real(link)),
-    as.character(fs::path_real(target))
+  # (on Windows, dir.exists() can return TRUE for a broken junction, for
+  # which fs::path_real() errors)
+  tryCatch(
+    identical(
+      as.character(fs::path_real(link)),
+      as.character(fs::path_real(target))
+    ),
+    error = function(e) FALSE
   )
 }
