@@ -1060,3 +1060,76 @@ test_that("version_relink for a cloned repo", {
   blah <- read.csv(path_resrepo("data/intermediate/my_new_file1.csv"))
   expect_equal(as.character(blah[2]), "blah")
 })
+
+test_that("version_add refuses invalid, colliding and historical names", {
+  v_dir <- file.path(tempdir(), "resrepo_ver_names")
+  if (dir.exists(v_dir)) {
+    fs::dir_delete(v_dir)
+  }
+  dir.create(v_dir)
+  withr::defer(fs::dir_delete(v_dir))
+  v_repo <- git2r::init(v_dir, branch = "main")
+  git2r::config(v_repo, user.name = "Test", user.email = "test@example.org")
+  withr::with_dir(v_dir, {
+    init_resrepo()
+    version_setup(quiet = TRUE)
+    # dot-prefixed name with a valid branch used to succeed and lock the repo
+    expect_error(
+      version_add(
+        intermediate_new_version = ".v2", git_branch = "v2",
+        intermediate_description = "dot", push = FALSE
+      ),
+      "not a valid name"
+    )
+    # metadata state filenames used to collide with raw/intermediate_in_use.meta
+    expect_error(
+      version_add(
+        intermediate_new_version = "raw_in_use",
+        intermediate_description = "collide", push = FALSE
+      ),
+      "not a valid name"
+    )
+    expect_error(
+      version_add(
+        intermediate_new_version = "intermediate_in_use",
+        intermediate_description = "collide", push = FALSE
+      ),
+      "not a valid name"
+    )
+    # NA and non-scalar names give a clear error
+    expect_error(
+      version_add(
+        intermediate_new_version = NA_character_,
+        intermediate_description = "na", push = FALSE
+      ),
+      "single non-NA character string"
+    )
+    expect_error(
+      version_add(
+        intermediate_new_version = c("v2", "v3"),
+        intermediate_description = "vec", push = FALSE
+      ),
+      "single non-NA character string"
+    )
+    # a version whose local folder was deleted still has a tracked .meta file
+    # and must not be silently overwritten
+    expect_true(version_add(
+      intermediate_new_version = "v2",
+      intermediate_description = "original v2", push = FALSE, quiet = TRUE
+    ))
+    expect_true(version_add(
+      intermediate_new_version = "v3",
+      intermediate_description = "v3", push = FALSE, quiet = TRUE
+    ))
+    fs::dir_delete(path_resrepo("versions/v2"))
+    expect_error(
+      version_add(
+        intermediate_new_version = "v2", git_branch = "v2_again",
+        intermediate_description = "overwrite", push = FALSE
+      ),
+      "already exists"
+    )
+    v2_meta <- readLines(path_resrepo("data/version_meta/v2.meta"))
+    expect_true(grepl("original v2", paste(v2_meta, collapse = " ")))
+  })
+})

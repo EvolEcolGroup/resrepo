@@ -7,7 +7,9 @@
 #' `intermediate_new_version` and `raw_new_version` will be sanitised to remove
 #' spaces and other characters that are not allowed in directory names. If the
 #' sanitised version is different from the original version, a warning will be
-#' issued. The new versions must not exist already in `versions`.
+#' issued. Names starting with `.`, file-system reserved names, and the
+#' metadata file names `raw_in_use` and `intermediate_in_use` are refused. The
+#' new versions must not exist already in `versions` or `data/version_meta`.
 #'
 #' The data are copied first; then the git branch is created, the links are
 #' updated and the meta files committed; the branch is pushed last. If any
@@ -74,12 +76,19 @@ version_add <- function(path = ".",
   in_use <- get_versions_in_use()
 
   sanitise_version <- function(x) {
+    # require a single non-NA character string
+    if (!is.character(x) || length(x) != 1 || is.na(x)) {
+      stop("Version name must be a single non-NA character string")
+    }
     x_orig <- x
     x <- fs::path_sanitize(x)
     x <- gsub(" ", "_", x)
     # names reserved by the file system ("aux", "con", ".", "..", ...) give
-    # an empty name, which would point to versions/ itself
-    if (!nzchar(x)) {
+    # an empty name, which would point to versions/ itself; dot-prefixed
+    # names are hidden directories and invalid git branch names; raw_in_use
+    # and intermediate_in_use collide with the metadata state files
+    if (!nzchar(x) || startsWith(x, ".") ||
+      x %in% c("raw_in_use", "intermediate_in_use")) { # nolint
       stop("'", x_orig, "' is not a valid name for a version")
     }
     # give a warning if the name was changed
@@ -153,11 +162,18 @@ version_add <- function(path = ".",
     }
   }
   # the new versions must not exist yet (copying onto an existing version
-  # would nest the source inside it, and overwrite its meta file)
-  if (version_exists(intermediate_new_version)) {
+  # would nest the source inside it, and overwrite its meta file; a meta
+  # file already tracked in data/version_meta/ also marks an existing version)
+  if (version_exists(intermediate_new_version) ||
+    file.exists(path_resrepo(paste0(
+      "data/version_meta/", intermediate_new_version, ".meta"
+    )))) { # nolint
     stop("version ", intermediate_new_version, " already exists")
   }
-  if (create_raw && version_exists(raw_new_version)) {
+  if (create_raw && (version_exists(raw_new_version) ||
+    file.exists(path_resrepo(paste0(
+      "data/version_meta/", raw_new_version, ".meta"
+    ))))) { # nolint
     stop("version ", raw_new_version, " already exists")
   }
   # if no name for the git branch was given, use the same name as the version

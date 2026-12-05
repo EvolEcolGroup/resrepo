@@ -68,6 +68,8 @@
   regex metacharacters such as `(`, `[` or `+`
 * `data_dir_link()`: fix silently deleting directories that contain only hidden
   files
+* `version_add()` refuses dot-prefixed names, `raw_in_use`/`intermediate_in_use`,
+  non-scalar or `NA` names, and names already present in `data/version_meta/`
 
 # resrepo 0.3.1
 

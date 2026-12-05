@@ -60,7 +60,9 @@ links to the new directories. The new version will be called \code{version_name}
 \code{intermediate_new_version} and \code{raw_new_version} will be sanitised to remove
 spaces and other characters that are not allowed in directory names. If the
 sanitised version is different from the original version, a warning will be
-issued. The new versions must not exist already in \code{versions}.
+issued. Names starting with \code{.}, file-system reserved names, and the
+metadata file names \code{raw_in_use} and \code{intermediate_in_use} are refused. The
+new versions must not exist already in \code{versions} or \code{data/version_meta}.
 
 The data are copied first; then the git branch is created, the links are
 updated and the meta files committed; the branch is pushed last. If any
