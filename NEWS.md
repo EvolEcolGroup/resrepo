@@ -12,6 +12,8 @@
   `TRUE` invisibly, as documented, instead of `NULL`
 * `knit_to_results()`: fix lost figures for `.Rmd` files whose names have
   spaces, knitted from another folder
+* `path_resrepo()`: the leading slash is now optional, also for shortcuts
+  such as `d/r/`, and results no longer have a double slash
 
 # resrepo 0.3.2
 
