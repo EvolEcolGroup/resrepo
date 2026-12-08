@@ -169,8 +169,6 @@ test_that("versioning", {
   expect_true(git2r::is_head(git2r::branches()$main))
   expect_true(grep("starting", fs::link_path("./data/raw")) == 1)
 
-  cat(fs::link_path("./data/intermediate"))
-
   expect_true(grep("initial", fs::link_path("./data/intermediate")) == 1)
   # the links made by the git hook are relative, and must still be accepted
   # as correct (they used to give "The link to the raw data is incorrect")
