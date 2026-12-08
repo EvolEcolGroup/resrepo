@@ -12,7 +12,7 @@
   2026: one per decision (11 with a regression test, 1 removal) and two
   lint fixes; then 10 corrections after a verifying agent's report (one
   serious: a possible loss of all versions in `d0b293c`).
-- **Findings not fixed:** 10 minor ones; no decision is pending.
+- **Findings not fixed:** 4 minor ones, each a small change in behaviour (11 at first; 7 fixed on `minor_fixes`, Dec 2026).
 - **Optional branches:** none.
 
 The most serious finding: after any `git checkout` or `git merge`, which runs
@@ -156,6 +156,16 @@ the commits, which keep the 7.3.3 output.
   and maps bare `"/data"` to `versions/<version>`, while rejecting non-data
   prefixes like `"/data_extra"` (`f1fa93c`).
 
+### Changes from the minor fixes (December 2026)
+
+- `version_setup()` on a repository that is already versioned returns `TRUE`
+  invisibly (after its message), instead of `NULL` (`44ca08d`).
+- `update_links()` says "Links updated" when only the intermediate link is
+  remade (`81f90f4`).
+- `knit_to_results()` knits in the folder of the `.Rmd` file
+  (`intermediates_dir`), so names with spaces keep their figures when
+  knitted from another folder (`a972f0a`).
+
 ## Fixes by area
 
 ### Data versioning
@@ -268,6 +278,24 @@ and `0e8bb78` (also verified fail-before / pass-after).
 - [ ] `8871b7b` · `version_relink()`, `link_points_to()` — on Windows, `dir.exists()` returns `TRUE` for a broken junction whose target was deleted; now checks `dir.exists(fs::path_real())` inside `tryCatch()` *[medium: Windows]*
 - [ ] `fcdfb89` · `test_path_resrepo.R` — normalize backslashes in `find_git_root()` Windows test expectation *[test only]*
 - [ ] `a0414ae` · `.Rbuildignore` — ignore `_pkgdown.yml` to clear the R CMD check top-level file NOTE *[low]*
+
+### Minor findings (December 2026, branch `minor_fixes`)
+
+Verification on `a972f0a` (manica01, installed build, 8 Dec 2026): 385
+tests pass, none skipped (`NOT_CRAN=true`); `lintr::lint_package()` gives
+the same 7 `object_usage_linter` warnings as `dev` (helpers missing from
+the older resrepo installed in the user library), none new; all examples
+(`run_donttest = TRUE`) and the three vignettes run; the vignette's code,
+run up to the merge, leaves `main` with the merge and `new_filtering` in use.
+The new tests of `81f90f4`, `44ca08d` and `a972f0a` fail on the old code.
+
+- [ ] `1ad1a5e` · `init_mirror()` — misplaced parenthesis in `length(list.files(mirror_path) != 0)` *[no behaviour change; no test]*
+- [ ] `fc267b6` · vignette `data_versioning` — hidden chunk `git_merge` merged while still on `new_filtering`, so `main` never got the merge *[docs; checked by running the vignette code]*
+- [ ] `9a83ec3` · vignette `sharing_resrepo` — `\VignetteIndexEntry` differed from the title *[docs]*
+- [ ] `f6410d6` · `test_versioning.R` — stray `cat()` printing a link *[test only]*
+- [ ] `81f90f4` · `update_links()` — "Links updated" only when the raw link was made *[low]*
+- [ ] `44ca08d` · `version_setup()` — returned `NULL` on an already versioned repository, against its documentation *[low]*
+- [ ] `a972f0a` · `knit_to_results()` — figures lost for `.Rmd` names with spaces knitted from another folder *[low–medium]*
 
 ## Decisions taken
 
@@ -574,26 +602,14 @@ cannot use the package at all.
 
 ### Minor
 
-- `init_mirror()`: `length(list.files(mirror_path) != 0)` has a misplaced
-  parenthesis; it works only because the length of the comparison equals the
-  number of files.
-- Vignette `data_versioning`, hidden chunk `git_merge`: it runs
-  `git merge new_filtering` while still on `new_filtering`, then checks out
-  `main`, so `main` never gets the merge. The chunk's output is hidden, so
-  the rendered vignette does not show it.
+The other seven minor findings of November were fixed in December (see
+"Minor findings (December 2026)" above). These four change behaviour, so
+they wait for a decision:
+
 - `path_resrepo()`: the shortcuts (`/d/r/`, `/c/`, ...) work only with a
   leading slash, and paths with a leading slash give a double slash in the
   result (`.../repo//data/raw`), which works but looks odd and defeats string
   comparisons.
-- `version_setup()` on an already versioned repository returns `NULL` (from
-  `message()`), while its documentation says it returns `TRUE` on success.
-- `update_links()` prints "Links updated" only when the raw link is made, not
-  the intermediate one.
-- `test_versioning.R` ("versioning") prints a link with `cat()`, which adds
-  noise to the test output.
-- The `\VignetteIndexEntry` of `sharing_resrepo` ("Sharing a resrepo
-  repository") differs from its title, which gives a warning when it is
-  rendered.
 - Links made absolute by older versions of resrepo that still resolve are
   left absolute by `update_links()`; they become relative at the next
   checkout, merge or `version_add()` (found by the verifying agent).
@@ -604,11 +620,3 @@ cannot use the package at all.
 - `version_relink()` in a fresh clone of a repository set up by an older
   resrepo commits the `.gitignore` correction (`versions` → `/versions`)
   locally, so the clone is one commit ahead of origin (as decided in 9b).
-- `knit_to_results()` on an Rmd whose name has spaces or shell characters
-  (e.g. `my file.Rmd`), run from a working directory other than the Rmd's
-  folder (e.g. from a script): rmarkdown knits its renamed copy in the
-  working directory, so the outputs reach `results/my file/` but the
-  figures are lost and README.md's links do not resolve (on `dev`, all the
-  outputs stayed in the working directory). The verifying agent found that
-  passing `intermediates_dir = dirname(input_file)` to `rmarkdown::render()`
-  fixes it, with no change for other names.
