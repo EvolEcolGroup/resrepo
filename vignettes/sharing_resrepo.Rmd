@@ -2,7 +2,7 @@
 title: "Sharing a versioned resrepo repository"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Sharing a resrepo repository}
+  %\VignetteIndexEntry{Sharing a versioned resrepo repository}
   %\VignetteEncoding{UTF-8}
   %\VignetteEngine{knitr::rmarkdown}
 ---

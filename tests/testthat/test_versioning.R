@@ -81,6 +81,13 @@ test_that("versioning", {
   ############
   # set up versioning
   expect_true(version_setup(quiet = TRUE))
+  # a second call says the repository is versioned already, and still
+  # returns TRUE as documented (it used to return NULL)
+  expect_message(
+    setup_again <- version_setup(quiet = TRUE),
+    "already been versioned"
+  )
+  expect_true(setup_again)
   # test that the link to data raw is working correctly
   expect_true(setequal(
     list.files(path_resrepo("/data/raw")),
@@ -169,8 +176,6 @@ test_that("versioning", {
   expect_true(git2r::is_head(git2r::branches()$main))
   expect_true(grep("starting", fs::link_path("./data/raw")) == 1)
 
-  cat(fs::link_path("./data/intermediate"))
-
   expect_true(grep("initial", fs::link_path("./data/intermediate")) == 1)
   # the links made by the git hook are relative, and must still be accepted
   # as correct (they used to give "The link to the raw data is incorrect")
@@ -180,6 +185,11 @@ test_that("versioning", {
   )
   # and update_links() leaves correct links alone
   expect_silent(update_links())
+  # when only the intermediate link is missing, update_links() remakes it
+  # and says so (the message used to come only with the raw link)
+  fs::link_delete("./data/intermediate")
+  expect_message(update_links(), "Links updated")
+  expect_true(grep("initial", fs::link_path("./data/intermediate")) == 1)
 
   # Check that data/intermediate now points to the unfiltered penguin data
   penguins_initial <- read.csv(path_resrepo(
