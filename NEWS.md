@@ -6,6 +6,8 @@
 * `version_add()` now reports whether an existing version lives in `versions/`,
   `data/version_meta/`, or both, and suggests removing the old folder when it
   came from a deleted branch (#57)
+* `update_links()`: fix the "Links updated" message, which was missing when
+  only the link to the intermediate data was remade
 
 # resrepo 0.3.2
 

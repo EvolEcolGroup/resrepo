@@ -178,6 +178,11 @@ test_that("versioning", {
   )
   # and update_links() leaves correct links alone
   expect_silent(update_links())
+  # when only the intermediate link is missing, update_links() remakes it
+  # and says so (the message used to come only with the raw link)
+  fs::link_delete("./data/intermediate")
+  expect_message(update_links(), "Links updated")
+  expect_true(grep("initial", fs::link_path("./data/intermediate")) == 1)
 
   # Check that data/intermediate now points to the unfiltered penguin data
   penguins_initial <- read.csv(path_resrepo(

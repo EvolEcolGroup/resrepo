@@ -56,15 +56,15 @@ update_links <- function(quiet = FALSE) {
     !link_points_to(intermediate_path, version_intermediate_path)) { # nolint
     fs::link_delete(intermediate_path)
   }
+  # record whether any link is (re)created, to report it once at the end
+  links_created <- FALSE
   # if the link does not exist, create it
   if (!fs::is_link(raw_path)) {
     fs::link_create(
       link_target(version_raw_path, raw_path), raw_path,
       symbolic = TRUE
     )
-    if (!quiet) {
-      message("Links updated")
-    }
+    links_created <- TRUE
   }
   if (!fs::is_link(intermediate_path)) {
     fs::link_create(
@@ -72,6 +72,11 @@ update_links <- function(quiet = FALSE) {
       intermediate_path,
       symbolic = TRUE
     )
+    links_created <- TRUE
+  }
+  # report the update whichever link was made
+  if (links_created && !quiet) {
+    message("Links updated")
   }
 
   return(invisible(TRUE))
