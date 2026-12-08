@@ -81,6 +81,13 @@ test_that("versioning", {
   ############
   # set up versioning
   expect_true(version_setup(quiet = TRUE))
+  # a second call says the repository is versioned already, and still
+  # returns TRUE as documented (it used to return NULL)
+  expect_message(
+    setup_again <- version_setup(quiet = TRUE),
+    "already been versioned"
+  )
+  expect_true(setup_again)
   # test that the link to data raw is working correctly
   expect_true(setequal(
     list.files(path_resrepo("/data/raw")),

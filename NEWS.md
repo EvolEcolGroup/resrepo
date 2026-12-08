@@ -8,6 +8,8 @@
   came from a deleted branch (#57)
 * `update_links()`: fix the "Links updated" message, which was missing when
   only the link to the intermediate data was remade
+* `version_setup()` on a repository that is already versioned now returns
+  `TRUE` invisibly, as documented, instead of `NULL`
 
 # resrepo 0.3.2
 
