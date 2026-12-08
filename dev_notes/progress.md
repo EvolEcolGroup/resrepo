@@ -2,6 +2,21 @@
 
 <!-- Add new entries at the top of progress.md, under its title. Never rewrite old entries. -->
 
+## 2026-12-08 (manica01): seven of the 11 minor review findings fixed
+
+- **Done:** one commit per finding on the local branch `minor_fixes` (off
+  `dev` `22b9c8e`): `init_mirror()` parenthesis, the `git_merge` chunk of
+  `data_versioning`, the index entry of `sharing_resrepo`, a stray `cat()` in
+  a test, `update_links()` message, `version_setup()` return value,
+  `knit_to_results()` figures for names with spaces (`intermediates_dir`).
+- **Where:** `minor_fixes` (`1ad1a5e`..`a972f0a`, report `7d79d28`), local on
+  manica01, not pushed (waits for Andrea's go-ahead).
+- **Result:** 385 tests pass, no new lints, examples and vignettes run; the
+  three new tests fail on the old code.
+- **Open:** 4 findings change behaviour and wait for a decision (report,
+  "Findings not fixed"). Branch named by Claude (Andrea was away).
+- **Notes changed:** `code_review_2026-11.md`, `summary.md`, `handover.md`.
+
 ## 2026-12-05 (laptopX1gen14): closed #62, #57 and #56; added version_doctor()
 
 - **Done:** closed `#62` (already fixed in PR #63 / `v0.3.2`). Clarified
