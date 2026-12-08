@@ -9,18 +9,18 @@ paragraph, status and next steps are copied into the issue
 
 Code review of resrepo (research git repositories with versioned data), and follow-up maintenance on `dev`.
 
-**Status.** Seven of the 11 minor review findings are fixed on the local
-branch `minor_fixes` (manica01, not pushed; 385 tests pass, three new tests
-fail on the old code); `dev` is at `0.3.2.9002` and `main` at `v0.3.2`.
-Report: `dev_notes/code_review_2026-11.md`; next steps:
-`dev_notes/handover.md`.
+**Status.** PR #67 (`minor_fixes` into `dev`) fixes 8 of the 11 minor
+review findings (390 tests pass; the new tests fail on the old code); the
+other three are left as they are (Andrea, 8 Dec). `dev` is at `0.3.2.9002`
+and `main` at `v0.3.2`. Report: `dev_notes/code_review_2026-11.md`; next
+steps: `dev_notes/handover.md`.
 
-The fixes: `update_links()` message, `version_setup()` return value,
-`knit_to_results()` figures for names with spaces, two vignette fixes, and
-two without changes in behaviour. The four other findings change behaviour
-and wait for a decision. Remaining open repo issues: `#59` (raw-data
-versioning vignette) and `#22` (cheatsheet).
+The fixes: `path_resrepo()` (optional leading slash, no `//`),
+`knit_to_results()` figures for names with spaces, `version_setup()` return
+value, `update_links()` message, two vignette fixes, and two without changes
+in behaviour. Remaining open repo issues: `#59` (raw-data versioning
+vignette) and `#22` (cheatsheet).
 
 **Next steps**
-- [ ] **P2** [review] Look at branch `minor_fixes` (7 fixes, local on manica01), then say whether to push it and open a PR into `dev`: done when merged.
-- [ ] **P3** [decide] Fix `path_resrepo()` (shortcuts without a leading slash, no `//` in results)? Recommend yes; leave the other three findings as they are (recommend).
+- [ ] **P2** [review] Merge PR #67 (`minor_fixes` into `dev`) once CI passes, then delete the branch, the worktree `~/git/resrepo_minor` and `~/project_temp/claude/resrepo/` on manica01.
+- [ ] **P3** [cleanup] Look at the old local `codereview` branch in `~/git/resrepo` on manica01 (`abb8d82`, not on origin) and delete it if it is obsolete.
