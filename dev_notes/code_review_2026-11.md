@@ -12,7 +12,8 @@
   2026: one per decision (11 with a regression test, 1 removal) and two
   lint fixes; then 10 corrections after a verifying agent's report (one
   serious: a possible loss of all versions in `d0b293c`).
-- **Findings not fixed:** 4 minor ones, each a small change in behaviour (11 at first; 7 fixed on `minor_fixes`, Dec 2026).
+- **Findings not fixed:** none pending; of the 11 minor ones, 8 were fixed on
+  `minor_fixes` (Dec 2026) and 3 left as they are (Andrea, 8 Dec).
 - **Optional branches:** none.
 
 The most serious finding: after any `git checkout` or `git merge`, which runs
@@ -165,6 +166,8 @@ the commits, which keep the 7.3.3 output.
 - `knit_to_results()` knits in the folder of the `.Rmd` file
   (`intermediates_dir`), so names with spaces keep their figures when
   knitted from another folder (`a972f0a`).
+- `path_resrepo()` drops leading slashes before expanding shortcuts, so
+  `data/raw` and `d/r/` work, and results have no `//` (`d27d730`).
 
 ## Fixes by area
 
@@ -281,13 +284,13 @@ and `0e8bb78` (also verified fail-before / pass-after).
 
 ### Minor findings (December 2026, branch `minor_fixes`)
 
-Verification on `a972f0a` (manica01, installed build, 8 Dec 2026): 385
+Verification on `d27d730` (manica01, installed build, 8 Dec 2026): 390
 tests pass, none skipped (`NOT_CRAN=true`); `lintr::lint_package()` gives
 the same 7 `object_usage_linter` warnings as `dev` (helpers missing from
 the older resrepo installed in the user library), none new; all examples
 (`run_donttest = TRUE`) and the three vignettes run; the vignette's code,
 run up to the merge, leaves `main` with the merge and `new_filtering` in use.
-The new tests of `81f90f4`, `44ca08d` and `a972f0a` fail on the old code.
+The new tests of `81f90f4`, `44ca08d`, `a972f0a` and `d27d730` fail on the old code.
 
 - [ ] `1ad1a5e` · `init_mirror()` — misplaced parenthesis in `length(list.files(mirror_path) != 0)` *[no behaviour change; no test]*
 - [ ] `fc267b6` · vignette `data_versioning` — hidden chunk `git_merge` merged while still on `new_filtering`, so `main` never got the merge *[docs; checked by running the vignette code]*
@@ -296,6 +299,7 @@ The new tests of `81f90f4`, `44ca08d` and `a972f0a` fail on the old code.
 - [ ] `81f90f4` · `update_links()` — "Links updated" only when the raw link was made *[low]*
 - [ ] `44ca08d` · `version_setup()` — returned `NULL` on an already versioned repository, against its documentation *[low]*
 - [ ] `a972f0a` · `knit_to_results()` — figures lost for `.Rmd` names with spaces knitted from another folder *[low–medium]*
+- [ ] `d27d730` · `path_resrepo()` — shortcuts worked only with a leading slash, which gave `//` in the result (agreed by Andrea, 8 Dec) *[low]*
 
 ## Decisions taken
 
@@ -600,23 +604,19 @@ cannot use the package at all.
 
 ## Findings not fixed
 
-### Minor
+### Minor: no change (decided by Andrea, 8 Dec 2026)
 
-The other seven minor findings of November were fixed in December (see
-"Minor findings (December 2026)" above). These four change behaviour, so
-they wait for a decision:
+Eight of the 11 minor findings of November were fixed in December (see
+"Minor findings (December 2026)" above). These three stay as they are:
 
-- `path_resrepo()`: the shortcuts (`/d/r/`, `/c/`, ...) work only with a
-  leading slash, and paths with a leading slash give a double slash in the
-  result (`.../repo//data/raw`), which works but looks odd and defeats string
-  comparisons.
 - Links made absolute by older versions of resrepo that still resolve are
   left absolute by `update_links()`; they become relative at the next
-  checkout, merge or `version_add()` (found by the verifying agent).
+  checkout, merge or `version_add()`, so rewriting working links gains
+  nothing.
 - `init_resrepo()` commits a `.gitignore` that the user created but never
   committed (untracked), with resrepo's rules added; only a tracked
-  `.gitignore` with uncommitted changes is left to the user (found by the
-  verifying agent; probably acceptable).
+  `.gitignore` with uncommitted changes is left to the user. Committing a
+  new `.gitignore` is what users want.
 - `version_relink()` in a fresh clone of a repository set up by an older
   resrepo commits the `.gitignore` correction (`versions` → `/versions`)
   locally, so the clone is one commit ahead of origin (as decided in 9b).
