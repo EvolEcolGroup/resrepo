@@ -10,6 +10,8 @@
   only the link to the intermediate data was remade
 * `version_setup()` on a repository that is already versioned now returns
   `TRUE` invisibly, as documented, instead of `NULL`
+* `knit_to_results()`: fix lost figures for `.Rmd` files whose names have
+  spaces, knitted from another folder
 
 # resrepo 0.3.2
 

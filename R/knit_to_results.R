@@ -94,9 +94,14 @@ knit_to_results <- function(input_file, encoding, envir = parent.frame(),
     file.mtime(nested_before),
     normalizePath(nested_before, winslash = "/", mustWork = FALSE)
   )
+  ## knit in the folder of the input (intermediates_dir): for a name with
+  ## spaces or shell characters, rmarkdown knits a renamed copy, which it
+  ## otherwise puts in the working directory, and the figures it wrote there
+  ## were lost when the Rmd was knitted from another folder (e.g. a script)
   output_path <- rmarkdown::render(
     input = input_file,
-    envir = envir
+    envir = envir,
+    intermediates_dir = dirname(input_file)
   )
   ## find the outputs where render() put them, under the name it gave them:
   ## it replaces spaces and other shell characters with "-" ("my file.Rmd"

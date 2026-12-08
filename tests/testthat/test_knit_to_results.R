@@ -160,6 +160,27 @@ test_that("knit_to_results moves the output of any format", {
   expect_false(dir.exists(
     file.path(example_dir, "results", "notes", "notes_files")
   ))
+  # a name with a space, with a figure, knitted from outside code/ (the
+  # renamed copy was knitted in the working directory, so the figures were
+  # lost and the links in README.md did not resolve)
+  writeLines(
+    c(
+      "---", "title: Figure", "output: github_document", "---",
+      "```{r plot}", "plot(1:3)", "```"
+    ),
+    file.path(example_dir, "code", "fig v4.Rmd")
+  )
+  withr::with_dir(example_dir, {
+    suppressMessages(capture.output(
+      knit_to_results("code/fig v4.Rmd", encoding = "UTF-8")
+    ))
+  })
+  expect_true(file.exists(file.path(
+    example_dir, "results", "fig v4", "fig-v4_files", "figure-gfm",
+    "plot-1.png"
+  )))
+  # nothing is left in the working directory
+  expect_false(any(grepl("^fig-v4", list.files(example_dir))))
   fs::dir_delete(example_dir)
 })
 
