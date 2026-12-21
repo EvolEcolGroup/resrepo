@@ -24,10 +24,10 @@ penguin_dir <- path_resrepo("/data/intermediate/s02_merge_clean")
 ```
 
 And the output paths:
-```{r output_paths, eval=FALSE}
+```{r output_paths}
 output_dir <- path_resrepo("/data/intermediate/s03_pca")
 if (!dir.exists(output_dir)) {
-  dir.create(output_dir)
+  dir.create(output_dir, recursive = TRUE)
 }
 ```
 

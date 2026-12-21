@@ -8,3 +8,6 @@
 ^\.claude$
 ^dev_notes$
 ^_pkgdown\.yml$
+^vignettes/articles$
+^tests/testthat/old$
+^inst/temp_ideas$
