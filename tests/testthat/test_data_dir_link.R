@@ -11,6 +11,12 @@ if (dir.exists(mirror_dir)) {
 # create the directory (if it doesn't exist)
 dir.create(test_dir, showWarnings = FALSE)
 dir.create(mirror_dir, recursive = TRUE, showWarnings = FALSE)
+withr::defer({
+  if (dir.exists(test_dir)) fs::dir_delete(test_dir)
+  if (dir.exists(file.path(tempdir(), "mirror"))) {
+    fs::dir_delete(file.path(tempdir(), "mirror"))
+  }
+})
 withr::local_dir(as.character(test_dir))
 # initialise a git repository
 this_git <- git2r::init(test_dir)

@@ -195,8 +195,17 @@ test_that("the create_rmd() template knits outside RStudio", {
   dir.create(file.path(example_dir, "data", "intermediate"), recursive = TRUE)
   dir.create(file.path(example_dir, "code"))
   git2r::init(example_dir, branch = "main")
-  # delete the repository at the end (after leaving it)
-  withr::defer(fs::dir_delete(example_dir))
+  # delete the repository at the end (after leaving it), and keep renv's
+  # cache/root inside tempdir() so CRAN checks never see writes outside it
+  renv_root <- file.path(tempdir(), "resrepo_renv_root")
+  withr::defer({
+    if (dir.exists(renv_root)) fs::dir_delete(renv_root)
+    fs::dir_delete(example_dir)
+  })
+  withr::local_envvar(
+    RENV_PATHS_ROOT = renv_root,
+    RENV_CONFIG_AUTOLOADER_ENABLED = "FALSE"
+  )
   withr::local_dir(example_dir)
   create_rmd("code/s01_template")
   # knit to html, so that LaTeX is not needed (the template knits to pdf); it

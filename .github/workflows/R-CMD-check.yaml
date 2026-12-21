@@ -32,6 +32,7 @@ jobs:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
       MAKEFLAGS: -j2
+      NOT_CRAN: "true"
 
     steps:
       - uses: actions/checkout@v4
