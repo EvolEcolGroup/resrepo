@@ -22,5 +22,7 @@ returns the full path to it. It works both on files and directories. The
 first level directories can be shortened to the first letter, so
 \verb{/r/cleaning} will be expanded to \verb{/results/cleaning}. The same applies for
 the second level directories within \verb{/data}: \verb{/d/r/} becomes \verb{/data/raw/}
-and \verb{/d/i/} becomes \verb{/data/intermediates/}
+and \verb{/d/i/} becomes \verb{/data/intermediate/}. The leading slash is optional
+(\code{data/raw} and \verb{d/r/} work too), and the returned path never has a double
+slash after the root of the repository.
 }

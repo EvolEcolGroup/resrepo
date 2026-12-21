@@ -19,7 +19,7 @@ init_mirror <- function(path) {
   if (!dir.exists(mirror_path)) {
     dir.create(mirror_path)
   } else {
-    if (length(list.files(mirror_path) != 0)) {
+    if (length(list.files(mirror_path)) != 0) {
       stop(
         "the mirror directory ", mirror_path,
         " already exists and contains files!"

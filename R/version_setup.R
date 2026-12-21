@@ -12,7 +12,8 @@
 #'   (as `<resources_path>/versions`, or `resources_path` itself if it is
 #'   called `versions`), and linked to from the repository. If NULL (the
 #'   default), "versions" is placed at the root of the repository.
-#' @returns TRUE if the setup was successful
+#' @returns TRUE if the setup was successful; TRUE, invisibly and with a
+#'   message, if the repository was already versioned
 #' @export
 
 
@@ -32,6 +33,8 @@ version_setup <- function(quiet = FALSE, resources_path = NULL) {
       "external hard drive, please run ",
       "version_relink with the appropriate 'resources_path' argument."
     )
+    # nothing to do: the repository is already set up, which is not a failure
+    return(invisible(TRUE))
   }
 }
 

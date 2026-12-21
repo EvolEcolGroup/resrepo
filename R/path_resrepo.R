@@ -5,7 +5,9 @@
 #' first level directories can be shortened to the first letter, so
 #' `/r/cleaning` will be expanded to `/results/cleaning`. The same applies for
 #' the second level directories within `/data`: `/d/r/` becomes `/data/raw/`
-#' and `/d/i/` becomes `/data/intermediates/`
+#' and `/d/i/` becomes `/data/intermediate/`. The leading slash is optional
+#' (`data/raw` and `d/r/` work too), and the returned path never has a double
+#' slash after the root of the repository.
 #'
 #' @param path directory within a resrepo
 #' @param version version of the data to use (only valid if the path starts with
@@ -19,13 +21,19 @@
 path_resrepo <- function(path, version = NULL, check_exists = FALSE) {
   # first find the repo path
   git_root <- find_git_root()
+  # keep the paths as given, for the error message
+  input_path <- path
+  # drop any leading slashes: the path is always within the repository, and
+  # a leading slash gave a double slash in the result (".../repo//data/raw")
+  # and stopped the shortcuts below from working without it
+  path <- sub(pattern = "^/+", "", path)
   # shortcuts
-  path <- sub(pattern = "^/d/", "/data/", path)
-  path <- sub(pattern = "^/data/r/", "/data/raw/", path)
-  path <- sub(pattern = "^/data/i/", "/data/intermediate/", path)
-  path <- sub(pattern = "^/r/", "/results/", path)
-  path <- sub(pattern = "^/c/", "/code/", path)
-  path <- sub(pattern = "^/w/", "/writing/", path)
+  path <- sub(pattern = "^d/", "data/", path)
+  path <- sub(pattern = "^data/r/", "data/raw/", path)
+  path <- sub(pattern = "^data/i/", "data/intermediate/", path)
+  path <- sub(pattern = "^r/", "results/", path)
+  path <- sub(pattern = "^c/", "code/", path)
+  path <- sub(pattern = "^w/", "writing/", path)
 
   # if version is specified
   if (!is.null(version)) {
@@ -63,7 +71,7 @@ path_resrepo <- function(path, version = NULL, check_exists = FALSE) {
     missing_paths <- !dir.exists(full_path) & !file.exists(full_path)
     if (any(missing_paths)) {
       stop(
-        "path ", paste(path[missing_paths], collapse = ", "),
+        "path ", paste(input_path[missing_paths], collapse = ", "),
         " does not exist in this repository"
       )
     }

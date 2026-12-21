@@ -319,14 +319,15 @@ the merge. Now you can delete the `new_filtering` branch.
 :::
 
 ```{r git_merge, eval=T, echo=FALSE, results='hide'}
-# merge in branch
-system2("git", args = c("merge new_filtering"))
-
-# checkout main
+# check out main (the git hooks update the data links)
 system2("git", args = c("checkout main"))
 
-# we are still in main
+# merge the branch into main
+system2("git", args = c("merge new_filtering"))
+
+# we are on main, which now has the new version of the data
 git2r::is_head(git2r::branches()$main)
+get_versions_in_use()
 ```
 
 And now we have successfully versioned and updated our repository.

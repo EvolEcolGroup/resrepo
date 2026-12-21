@@ -43,6 +43,21 @@ test_that("initialise repository", {
     path_resrepo("/d/r/original", check_exists = TRUE),
     "character"
   ))
+  # the leading slash is optional, also for the shortcuts (they used to work
+  # only with it), and the result has no double slash (it used to give
+  # ".../resrepo_test//data/raw")
+  repo_root <- normalizePath(test_dir, winslash = "/")
+  expect_identical(path_resrepo("/data/raw"), paste0(repo_root, "/data/raw"))
+  expect_identical(path_resrepo("data/raw"), path_resrepo("/data/raw"))
+  expect_identical(path_resrepo("d/r/original"), path_resrepo("/d/r/original"))
+  expect_identical(
+    path_resrepo("d/r/original"), paste0(repo_root, "/data/raw/original")
+  )
+  # the error message shows the path as given
+  expect_error(
+    path_resrepo("/d/r/missing", check_exists = TRUE),
+    "path /d/r/missing does not exist"
+  )
 })
 
 # test that we can use the version argument in the function
