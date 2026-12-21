@@ -29,4 +29,5 @@ version_setup(quiet = FALSE, resources_path = NULL)
 
 ## Value
 
-TRUE if the setup was successful
+TRUE if the setup was successful; TRUE, invisibly and with a message, if
+the repository was already versioned

@@ -4,12 +4,16 @@ returns the full path to it. It works both on files and directories. The
 first level directories can be shortened to the first letter, so
 /r/cleaning will be expanded to /results/cleaning. The same applies for
 the second level directories within /data: /d/r/ becomes /data/raw/
-and /d/i/ becomes /data/intermediates/"><meta property="og:description" content="Given a path relative to the root of a resrepo (e.g. /data/raw/default), it
+and /d/i/ becomes /data/intermediate/. The leading slash is optional
+(data/raw and d/r/ work too), and the returned path never has a double
+slash after the root of the repository."><meta property="og:description" content="Given a path relative to the root of a resrepo (e.g. /data/raw/default), it
 returns the full path to it. It works both on files and directories. The
 first level directories can be shortened to the first letter, so
 /r/cleaning will be expanded to /results/cleaning. The same applies for
 the second level directories within /data: /d/r/ becomes /data/raw/
-and /d/i/ becomes /data/intermediates/"><meta property="og:image" content="https://evolecolgroup.github.io/resrepo/logo.png"><meta name="robots" content="noindex"></head><body>
+and /d/i/ becomes /data/intermediate/. The leading slash is optional
+(data/raw and d/r/ work too), and the returned path never has a double
+slash after the root of the repository."><meta property="og:image" content="https://evolecolgroup.github.io/resrepo/logo.png"><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +21,7 @@ and /d/i/ becomes /data/intermediates/"><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">resrepo</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.2.9002</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.2.9003</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +57,9 @@ returns the full path to it. It works both on files and directories. The
 first level directories can be shortened to the first letter, so
 <code>/r/cleaning</code> will be expanded to <code>/results/cleaning</code>. The same applies for
 the second level directories within <code>/data</code>: <code>/d/r/</code> becomes <code>/data/raw/</code>
-and <code>/d/i/</code> becomes <code>/data/intermediates/</code></p>
+and <code>/d/i/</code> becomes <code>/data/intermediate/</code>. The leading slash is optional
+(<code>data/raw</code> and <code>d/r/</code> work too), and the returned path never has a double
+slash after the root of the repository.</p>
     </div>
 
     <div class="section level2">

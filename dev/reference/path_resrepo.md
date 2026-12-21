@@ -6,7 +6,9 @@ files and directories. The first level directories can be shortened to
 the first letter, so `/r/cleaning` will be expanded to
 `/results/cleaning`. The same applies for the second level directories
 within `/data`: `/d/r/` becomes `/data/raw/` and `/d/i/` becomes
-`/data/intermediates/`
+`/data/intermediate/`. The leading slash is optional (`data/raw` and
+`d/r/` work too), and the returned path never has a double slash after
+the root of the repository.
 
 ## Usage
 

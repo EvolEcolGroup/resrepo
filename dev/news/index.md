@@ -13,6 +13,18 @@
   now reports whether an existing version lives in `versions/`,
   `data/version_meta/`, or both, and suggests removing the old folder
   when it came from a deleted branch (#57)
+- [`update_links()`](https://evolecolgroup.github.io/resrepo/dev/reference/update_links.md):
+  fix the “Links updated” message, which was missing when only the link
+  to the intermediate data was remade
+- [`version_setup()`](https://evolecolgroup.github.io/resrepo/dev/reference/version_setup.md)
+  on a repository that is already versioned now returns `TRUE`
+  invisibly, as documented, instead of `NULL`
+- [`knit_to_results()`](https://evolecolgroup.github.io/resrepo/dev/reference/knit_to_results.md):
+  fix lost figures for `.Rmd` files whose names have spaces, knitted
+  from another folder
+- [`path_resrepo()`](https://evolecolgroup.github.io/resrepo/dev/reference/path_resrepo.md):
+  the leading slash is now optional, also for shortcuts such as `d/r/`,
+  and results no longer have a double slash
 
 ## resrepo 0.3.2
 

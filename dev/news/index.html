@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">resrepo</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.2.9002</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.2.9003</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,15 @@
 <ul><li>new <code><a href="../reference/version_doctor.html">version_doctor()</a></code> diagnoses data versioning problems (metadata, <code>versions/</code>, data links, <code>.gitignore</code>, git hooks) without modifying the repository and points to <code><a href="../reference/version_relink.html">version_relink()</a></code> or the right fix (#56)</li>
 <li>
 <code><a href="../reference/version_add.html">version_add()</a></code> now reports whether an existing version lives in <code>versions/</code>, <code>data/version_meta/</code>, or both, and suggests removing the old folder when it came from a deleted branch (#57)</li>
+<li>
+<code><a href="../reference/update_links.html">update_links()</a></code>: fix the “Links updated” message, which was missing when only the link to the intermediate data was remade</li>
+<li>
+<code><a href="../reference/version_setup.html">version_setup()</a></code> on a repository that is already versioned now returns <code>TRUE</code> invisibly, as documented, instead of <code>NULL</code>
+</li>
+<li>
+<code><a href="../reference/knit_to_results.html">knit_to_results()</a></code>: fix lost figures for <code>.Rmd</code> files whose names have spaces, knitted from another folder</li>
+<li>
+<code><a href="../reference/path_resrepo.html">path_resrepo()</a></code>: the leading slash is now optional, also for shortcuts such as <code>d/r/</code>, and results no longer have a double slash</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.2" id="resrepo-032">resrepo 0.3.2<a class="anchor" aria-label="anchor" href="#resrepo-032"></a></h2>
