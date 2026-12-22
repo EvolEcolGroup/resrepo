@@ -1,10 +1,5 @@
 ---
 title: "Sharing a versioned resrepo repository"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Sharing a versioned resrepo repository}
-  %\VignetteEncoding{UTF-8}
-  %\VignetteEngine{knitr::rmarkdown}
 ---
 
 This vignette explains how to share a `resrepo` repository, either with collaborators (or anyone who will work on it) or with the public, for example as part of a publication.
@@ -44,14 +39,37 @@ knitr::opts_chunk$set(
 
 library(resrepo)
 
+directory_penguins_orig <- file.path(tempdir(), "resrepo_penguins_orig")
 directory_penguins <- file.path(tempdir(), "resrepo_penguins")
-if (!dir.exists(directory_penguins)) dir.create(directory_penguins)
+unlink(c(directory_penguins_orig, directory_penguins), recursive = TRUE)
+dir.create(directory_penguins_orig, recursive = TRUE)
 
-# clone the penguin repository (public)
-git2r::clone("https://github.com/EvolEcolGroup/resrepo_penguins",
+# set up a local versioned repository to simulate cloning from GitHub
+orig_repo <- git2r::init(directory_penguins_orig, branch = "main")
+git2r::config(orig_repo, user.name = "Test", user.email = "test@example.org")
+withr::with_dir(directory_penguins_orig, {
+  init_resrepo()
+  for (f in c(
+    "s01_download_penguins.Rmd",
+    "s02_merge_clean.Rmd",
+    "s03_pca.Rmd"
+  )) {
+    file.copy(
+      from = system.file("vignette_example", f, package = "resrepo"),
+      to = path_resrepo(file.path("code", f)),
+      overwrite = TRUE
+    )
+  }
+  git2r::add(path = "code")
+  git2r::commit(message = "Add analysis scripts")
+  version_setup(quiet = TRUE)
+})
+
+# clone the versioned repository (as a collaborator would from GitHub)
+git2r::clone(directory_penguins_orig,
   local_path = directory_penguins,
   branch = "main",
-  progress = TRUE
+  progress = FALSE
 )
 
 knitr::opts_knit$set(root.dir = directory_penguins)

@@ -2,6 +2,24 @@
 
 <!-- Add new entries at the top of progress.md, under its title. Never rewrite old entries. -->
 
+## 2026-12-21 (laptopX1gen14): merged PR #67; prepared tests and vignettes for R-universe and CRAN (PR #68)
+
+- **Done:** bumped `minor_fixes` to `0.3.2.9003` and merged PR #67 into `dev`
+  (`f609206`). On `runiverse_cran_prep` (PR #68 into `dev`, bumped to
+  `0.3.2.9004`), moved the three full GIF/PDF vignettes and `img/` to
+  `vignettes/articles/` (ignored in `.Rbuildignore`, ordered in `_pkgdown.yml`),
+  added a lightweight offline HTML vignette (`vignettes/resrepo.Rmd`), removed
+  remote GitHub access and `pdflatex` dependence from core tests, added
+  skipped-on-CRAN full article workflow tests (`test_article_workflows.R`), and
+  fixed undefined `output_dir` in `inst/vignette_example/s03_pca.Rmd`.
+- **Result:** 0 lints; tarball 253 KB; `R CMD check --as-cran` (`NOT_CRAN`
+  unset) passed with 0 errors and 0 warnings (tests 6 s CPU); full
+  `NOT_CRAN=true` suite and `pkgdown::build_site()` (0 `r-err`) passed locally.
+- **Decisions:** keep a small offline HTML vignette plus full pkgdown articles,
+  keep `pdf_document` in `inst/vignette_example/`, merge PR #67 first (Andrea,
+  21 Dec).
+- **Notes changed:** `summary.md`, `handover.md`, `progress.md`.
+
 ## 2026-12-08 (manica01): path_resrepo() fixed, PR #67 opened
 
 - **Done:** fixed `path_resrepo()` (optional leading slash, also for

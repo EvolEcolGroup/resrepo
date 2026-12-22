@@ -14,6 +14,13 @@
   spaces, knitted from another folder
 * `path_resrepo()`: the leading slash is now optional, also for shortcuts
   such as `d/r/`, and results no longer have a double slash
+* vignettes: move the full GIF/PDF guides (`workflow`, `data_versioning`,
+  `sharing_resrepo`) to `vignettes/articles/` for the pkgdown site and add a
+  lightweight offline `resrepo` getting-started vignette
+* tests: remove remote GitHub access and `pdflatex` dependence from core tests,
+  and add skipped-on-CRAN end-to-end article workflow tests
+* `inst/vignette_example/s03_pca.Rmd`: fix undefined `output_dir` when knitted
+  standalone
 
 # resrepo 0.3.2
 

@@ -6,6 +6,7 @@ if (dir.exists(test_dir)) {
 }
 # create the directory (if it doesn't exist)
 dir.create(test_dir, showWarnings = FALSE)
+withr::defer(if (dir.exists(test_dir)) fs::dir_delete(test_dir))
 withr::local_dir(as.character(test_dir))
 # initialise a git repository
 example_repo <- git2r::init(test_dir, branch = "main")

@@ -1,8 +1,5 @@
 # this file tests several functions related to versioning
 test_that("versioning", {
-  # knits inst/vignette_example/s01_download_penguins.Rmd, whose data come
-  # from palmerpenguins (only suggested)
-  skip_if_not_installed("palmerpenguins")
   ############
   # start setting up a temp dir for the git repository
   example_dir <- file.path(tempdir(), "resrepo_example")
@@ -12,6 +9,7 @@ test_that("versioning", {
   }
   # create the directory for this test
   dir.create(example_dir, showWarnings = FALSE)
+  withr::defer(fs::dir_delete(example_dir))
   example_repo <- git2r::init(example_dir, branch = "main")
   git2r::config(example_repo,
     user.name = "Test",
@@ -20,7 +18,9 @@ test_that("versioning", {
   # set our working directory in the git repository
   withr::local_dir(as.character(example_dir))
   ############
-  # initialise the repository and add the relevant files
+  # initialise the repository and add small fixture files (no LaTeX needed;
+  # full PDF knitting of the article scripts is tested in
+  # test_article_workflows.R)
   init_resrepo()
   expect_true(file.copy(
     from = system.file("vignette_example/tux_measurements.csv",
@@ -29,43 +29,27 @@ test_that("versioning", {
     to = path_resrepo("/data/raw/original/tux_measurements.csv"),
     overwrite = TRUE
   ))
-  expect_true(file.copy(
-    from = system.file("vignette_example/s01_download_penguins.Rmd",
-      package = "resrepo"
-    ),
-    to = path_resrepo("/code/s01_download_penguins.Rmd"),
-    overwrite = TRUE
-  ))
-  # silence knitr
-  suppressMessages(
-    capture.output(
-      knit_to_results(path_resrepo("/code/s01_download_penguins.Rmd"))
-    )
+  dir.create(
+    path_resrepo("/data/raw/s01_download_penguins"),
+    recursive = TRUE
   )
-  expect_true(file.copy(
-    from = system.file("vignette_example/s02_merge_clean.Rmd",
-      package = "resrepo"
-    ),
-    to = path_resrepo("/code/s02_merge_clean.Rmd"),
-    overwrite = TRUE
-  ))
-  suppressMessages(
-    capture.output(
-      knit_to_results(path_resrepo("/code/s02_merge_clean.Rmd"))
-    )
+  write.csv(
+    data.frame(species = "Adelie", bill_length_mm = seq_len(20)),
+    path_resrepo("/data/raw/s01_download_penguins/palmer_penguins.csv"),
+    row.names = FALSE
   )
-  expect_true(file.copy(
-    from = system.file("vignette_example/s03_pca.Rmd",
-      package = "resrepo"
-    ),
-    to = path_resrepo("/code/s03_pca.Rmd"),
-    overwrite = TRUE
-  ))
-  suppressMessages(
-    capture.output(
-      knit_to_results(path_resrepo("/code/s03_pca.Rmd"))
-    )
+  dir.create(
+    path_resrepo("/data/intermediate/s02_merge_clean"),
+    recursive = TRUE
   )
+  write.csv(
+    data.frame(species = "Adelie", bill_length_mm = seq_len(20)),
+    path_resrepo("/data/intermediate/s02_merge_clean/penguins_na_omit.csv"),
+    row.names = FALSE
+  )
+  writeLines("# merge script", path_resrepo("/code/s02_merge_clean.Rmd"))
+  dir.create(path_resrepo("/results/s03_pca"), recursive = TRUE)
+  writeLines("# PCA result", path_resrepo("/results/s03_pca/README.md"))
   git2r::add(path = ".")
   suppressMessages(
     capture.output(
@@ -120,19 +104,15 @@ test_that("versioning", {
   ))
   # check that we are on a new branch and there is nothing to commit
   expect_true(git2r::is_head(git2r::branches()$new_filtering))
-  # copy the new penguin filtering script
-  file.copy(
-    from = system.file("vignette_example/new_filtering/s02_merge_clean.Rmd",
-      package = "resrepo"
-    ),
-    to = path_resrepo("code/s02_merge_clean.Rmd"),
-    overwrite = TRUE
+  # update the script and write the filtered intermediate data
+  writeLines(
+    c("# merge script", "# filter 10 rows"),
+    path_resrepo("code/s02_merge_clean.Rmd")
   )
-  # knit the new script
-  suppressMessages(
-    capture.output(
-      knit_to_results(path_resrepo("code/s02_merge_clean.Rmd"))
-    )
+  write.csv(
+    data.frame(species = "Adelie", bill_length_mm = seq_len(10)),
+    path_resrepo("data/intermediate/s02_merge_clean/penguins_na_omit.csv"),
+    row.names = FALSE
   )
   # commit changes
   suppressMessages(
@@ -166,12 +146,13 @@ test_that("versioning", {
   # move back to main and check that we use the correct version (initial)
   # note that we need to use system2 to run git commands as
   # git2r::checkout does not trigger hooks
-  # TODO this is noisy, we should suppress the output
+  skip_if(Sys.which("git") == "")
 
-  suppressMessages(
-    capture.output(
-      system2("git", args = c("checkout main"))
-    )
+  expect_identical(
+    system2(
+      "git", args = c("checkout", "main"), stdout = FALSE, stderr = FALSE
+    ),
+    0L
   )
   expect_true(git2r::is_head(git2r::branches()$main))
   expect_true(grep("starting", fs::link_path("./data/raw")) == 1)
@@ -201,11 +182,11 @@ test_that("versioning", {
   expect_true(nrow(penguins_initial) > nrow(penguins_new_filtering))
   #########
   # merge new_filtering into main
-  suppressMessages(
-    capture.output(
-      git_res <- system2("git", args = c("merge new_filtering"))
-    )
+  git_res <- system2(
+    "git", args = c("merge", "new_filtering"),
+    stdout = FALSE, stderr = FALSE
   )
+  expect_identical(git_res, 0L)
   # we are still in main
   expect_true(git2r::is_head(git2r::branches()$main))
   # but the data version is new_filtering as a consequence of the merge
@@ -229,6 +210,7 @@ test_that("versioning with resources_path argument", {
   }
   # create the directory for this test
   dir.create(example_dir, showWarnings = FALSE)
+  withr::defer(fs::dir_delete(example_dir))
   # create a subdirectory of example_dir
   sub_dir <- file.path(example_dir, "subdir")
   dir.create(sub_dir, showWarnings = FALSE)
@@ -256,6 +238,7 @@ test_that("versioning with resources_path argument", {
   }
   # create the folder for data storage
   dir.create(external_data_storage, showWarnings = FALSE)
+  withr::defer(fs::dir_delete(external_data_storage))
   expect_true(version_setup(
     resources_path = external_data_storage,
     quiet = TRUE
@@ -415,6 +398,7 @@ test_that("versioning with resources_path argument", {
     fs::dir_delete(bare_dir)
   }
   dir.create(bare_dir)
+  withr::defer(fs::dir_delete(bare_dir))
   git2r::init(bare_dir, bare = TRUE)
   git2r::remote_add(name = "origin", url = bare_dir)
   expect_true(version_add(
@@ -494,7 +478,7 @@ test_that("versioning with resources_path argument", {
 
   # on a detached HEAD there is no branch to return to: refused before any
   # change (the undo used to fail, losing the original error)
-  system2("git", c("checkout", "-q", "--detach"), stdout = FALSE)
+  git2r::checkout(git2r::commits(n = 1)[[1]])
   expect_error(
     version_add(
       intermediate_new_version = "detached",
@@ -503,7 +487,7 @@ test_that("versioning with resources_path argument", {
     "detached HEAD"
   )
   expect_false(dir.exists(path_resrepo("versions/detached")))
-  system2("git", c("checkout", "-q", "push_fails"), stdout = FALSE)
+  git2r::checkout(branch = "push_fails", force = TRUE)
 
   # if a step of the undo fails, the others still run, the original error is
   # kept, and a warning lists what could not be undone (an error in the undo
@@ -544,6 +528,7 @@ test_that(paste0(
   }
   # create the directory for this test
   dir.create(example_dir, showWarnings = FALSE)
+  withr::defer(fs::dir_delete(example_dir))
   # create a subdirectory of example_dir
   sub_dir <- file.path(example_dir, "subdir")
   dir.create(sub_dir, showWarnings = FALSE)
@@ -594,6 +579,7 @@ test_that("resources_path cannot be set to git root", {
   }
   # create the directory for this test
   dir.create(example_dir, showWarnings = FALSE)
+  withr::defer(fs::dir_delete(example_dir))
   # create a subdirectory of example_dir
   sub_dir <- file.path(example_dir, "subdir")
   dir.create(sub_dir, showWarnings = FALSE)
@@ -721,6 +707,7 @@ test_that("links to external storage are absolute", {
 test_that("git hooks keep existing hooks, and work in worktrees", {
   # the hooks are bash scripts; not checked on Windows
   skip_on_os("windows")
+  skip_if(Sys.which("git") == "")
   hooks_example <- file.path(tempdir(), "resrepo_hooks")
   worktree_dir <- file.path(tempdir(), "resrepo_hooks_worktree")
   # wipe the directories in case they have been left behind
@@ -834,12 +821,36 @@ test_that("get_resrepo_git_creds reads the origin remote", {
 })
 
 test_that("clone a versioned repo", {
-  directory_penguins <- file.path(tempdir(), "resrepo_penguins")
-  if (!dir.exists(directory_penguins)) dir.create(directory_penguins)
+  base_dir <- file.path(tempdir(), "resrepo_clone_versioned")
+  if (dir.exists(base_dir)) {
+    fs::dir_delete(base_dir)
+  }
+  dir.create(base_dir)
+  withr::defer(fs::dir_delete(base_dir))
 
-  # clone the penguin repository (public)
+  # build a local versioned repository with a second branch, then clone it
+  # (avoids remote GitHub access during checks)
+  orig_penguins <- file.path(base_dir, "orig")
+  directory_penguins <- file.path(base_dir, "resrepo_penguins")
+  dir.create(orig_penguins)
+  orig_repo <- git2r::init(orig_penguins, branch = "main")
+  git2r::config(orig_repo,
+    user.name = "Test",
+    user.email = "test@example.org"
+  )
+  withr::with_dir(orig_penguins, {
+    init_resrepo()
+    version_setup(quiet = TRUE)
+    version_add(
+      intermediate_new_version = "test_intermediate_description4",
+      intermediate_description = "Test branch for clone test",
+      push = FALSE, quiet = TRUE
+    )
+  })
+
+  # clone the versioned repository at the feature branch
   cloned_penguins <- git2r::clone(
-    "https://github.com/EvolEcolGroup/resrepo_penguins",
+    orig_penguins,
     local_path = directory_penguins,
     branch = "test_intermediate_description4",
     progress = FALSE
@@ -855,10 +866,7 @@ test_that("clone a versioned repo", {
 
   # relinking to a folder without the versions in use (e.g. a typo) stops,
   # and links nothing (it used to create the versions there, empty)
-  empty_storage <- file.path(tempdir(), "empty_storage")
-  if (dir.exists(empty_storage)) {
-    fs::dir_delete(empty_storage)
-  }
+  empty_storage <- file.path(base_dir, "empty_storage")
   dir.create(empty_storage)
   expect_error(
     version_relink(quiet = TRUE, resources_path = empty_storage),
@@ -881,10 +889,7 @@ test_that("clone a versioned repo", {
 
   # create new external folder for data, which holds versions/ with the
   # versions in use (and initial, used on main)
-  external_data_storage_new <- file.path(tempdir(), "external_data_storage_new")
-  if (dir.exists(external_data_storage_new)) {
-    fs::dir_delete(external_data_storage_new)
-  }
+  external_data_storage_new <- file.path(base_dir, "external_data_storage_new")
   raw_path <- file.path(external_data_storage_new, "versions/starting/raw")
   dir.create(raw_path, recursive = TRUE)
   for (intermediate_version in c("test_intermediate_description4", "initial")) {
@@ -915,16 +920,17 @@ test_that("clone a versioned repo", {
   ))
 
   # If we have cloned from a branch and then set up versioning,
-  # can we merge back into
-  # main
+  # can we switch back to main
   write.csv("blah", path_resrepo("/data/intermediate/my_new_file1.csv"))
   expect_true(git_is_clean())
 
-  # merge back into main
-  suppressMessages(
-    capture.output(
-      system2("git", args = c("checkout main"))
-    )
+  skip_if(Sys.which("git") == "")
+  # check out main (triggers git hook to update links)
+  expect_identical(
+    system2(
+      "git", args = c("checkout", "main"), stdout = FALSE, stderr = FALSE
+    ),
+    0L
   )
   expect_true(git2r::is_head(git2r::branches()$main))
   # check we are back to the initial version
@@ -932,132 +938,79 @@ test_that("clone a versioned repo", {
 })
 
 test_that("version_relink for a cloned repo", {
-  # knits inst/vignette_example/s01_download_penguins.Rmd, whose data come
-  # from palmerpenguins (only suggested)
-  skip_if_not_installed("palmerpenguins")
-  # Steps
+  base_dir <- file.path(tempdir(), "resrepo_relink_clone_test")
+  if (dir.exists(base_dir)) {
+    fs::dir_delete(base_dir)
+  }
+  dir.create(base_dir)
+  withr::defer(fs::dir_delete(base_dir))
+
   ########
   # 1. Create a repository in a temp dir
   ########
-  # start setting up a temp dir for the git repository
-  example_dir <- file.path(tempdir(), "resrepo_example")
-  # wipe the directory in case it has been left behind from previous tests
-  if (dir.exists(example_dir)) {
-    fs::dir_delete(example_dir)
-  }
-  # create the directory for this test
-  dir.create(example_dir, showWarnings = FALSE)
+  example_dir <- file.path(base_dir, "resrepo_example")
+  dir.create(example_dir)
   example_repo <- git2r::init(example_dir, branch = "main")
   git2r::config(example_repo,
     user.name = "Test",
     user.email = "test@example.org"
   )
-  # set our working directory in the git repository
-  withr::local_dir(as.character(example_dir))
-  ############
-  # initialise the repository and add the relevant files
-  init_resrepo()
-  expect_true(file.copy(
-    from = system.file("vignette_example/tux_measurements.csv",
-      package = "resrepo"
-    ),
-    to = path_resrepo("/data/raw/original/tux_measurements.csv"),
-    overwrite = TRUE
-  ))
-  expect_true(file.copy(
-    from = system.file("vignette_example/s01_download_penguins.Rmd",
-      package = "resrepo"
-    ),
-    to = path_resrepo("/code/s01_download_penguins.Rmd"),
-    overwrite = TRUE
-  ))
-  # silence knitr
-  suppressMessages(
-    capture.output(
-      knit_to_results(path_resrepo("/code/s01_download_penguins.Rmd"))
+  withr::with_dir(example_dir, {
+    init_resrepo()
+    expect_true(file.copy(
+      from = system.file("vignette_example/tux_measurements.csv",
+        package = "resrepo"
+      ),
+      to = path_resrepo("/data/raw/original/tux_measurements.csv"),
+      overwrite = TRUE
+    ))
+    dir.create(
+      path_resrepo("/data/intermediate/s02_merge_clean"),
+      recursive = TRUE
     )
-  )
-  expect_true(file.copy(
-    from = system.file("vignette_example/s02_merge_clean.Rmd",
-      package = "resrepo"
-    ),
-    to = path_resrepo("/code/s02_merge_clean.Rmd"),
-    overwrite = TRUE
-  ))
-  suppressMessages(
-    capture.output(
-      knit_to_results(path_resrepo("/code/s02_merge_clean.Rmd"))
+    write.csv(
+      data.frame(species = "Adelie", bill_length_mm = seq_len(10)),
+      path_resrepo("/data/intermediate/s02_merge_clean/penguins_na_omit.csv"),
+      row.names = FALSE
     )
-  )
-  expect_true(file.copy(
-    from = system.file("vignette_example/s03_pca.Rmd",
-      package = "resrepo"
-    ),
-    to = path_resrepo("/code/s03_pca.Rmd"),
-    overwrite = TRUE
-  ))
-  suppressMessages(
-    capture.output(
-      knit_to_results(path_resrepo("/code/s03_pca.Rmd"))
+    git2r::add(path = ".")
+    suppressMessages(
+      capture.output(
+        git2r::commit(message = "Save fixture data", all = TRUE)
+      )
     )
-  )
-  git2r::add(path = ".")
-  suppressMessages(
-    capture.output(
-      git2r::commit(message = "Save plot", all = TRUE)
-    )
-  )
-  # check that we are on main and there is nothing to commit
-  expect_true(git2r::is_head(git2r::branches()$main))
-  # check that all elements of git status are empty (i.e. we have a
-  # cleaned working directory)
-  expect_true(git_is_clean())
-  ########
+    expect_true(git2r::is_head(git2r::branches()$main))
+    expect_true(git_is_clean())
 
-  ########
-  # 2. Version this repo
-  expect_true(version_setup(quiet = TRUE))
-  ########
+    ########
+    # 2. Version this repo
+    expect_true(version_setup(quiet = TRUE))
 
-  ########
-  # 3. Copy the 'versions' folder containing the data to a new location
-  # start setting up a temp dir for the git repository
-  versions_loc <- file.path(tempdir(), "versions_location")
-  # wipe the directory in case it has been left behind from previous tests
-  if (dir.exists(versions_loc)) {
-    fs::dir_delete(versions_loc)
-  }
-  # create the directory for this test
-  dir.create(versions_loc, showWarnings = FALSE)
-  # copy the resrepo versions folder to the new location
-  file.copy(
-    from = path_resrepo("versions"),
-    to = versions_loc,
-    recursive = TRUE
-  )
+    ########
+    # 3. Copy the 'versions' folder containing the data to a new location
+    versions_loc <- file.path(base_dir, "versions_location")
+    dir.create(versions_loc)
+    file.copy(
+      from = path_resrepo("versions"),
+      to = versions_loc,
+      recursive = TRUE
+    )
+  })
 
   ########
   # 4. Clone the repository to a new directory
-  # create new directory for the clone
-  clone_loc <- file.path(tempdir(), "clone_location")
-  # wipe the directory in case it has been left behind from previous tests
-  if (dir.exists(clone_loc)) {
-    fs::dir_delete(clone_loc)
-  }
-  # create the directory for this test
-  dir.create(clone_loc, showWarnings = FALSE)
-  # clone the repository
+  versions_loc <- file.path(base_dir, "versions_location")
+  clone_loc <- file.path(base_dir, "clone_location")
+  dir.create(clone_loc)
   git2r::clone(
     url = example_dir,
     local_path = clone_loc,
     branch = "main",
     progress = FALSE
   )
-  ########
 
   ########
   # 5. Run version_relink with the new location of the 'versions' folder
-  # move to new repo location
   withr::local_dir(as.character(clone_loc))
   expect_true(version_relink(
     quiet = TRUE,

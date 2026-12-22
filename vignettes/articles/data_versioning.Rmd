@@ -1,10 +1,5 @@
 ---
 title: "Data versioning"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Data versioning}
-  %\VignetteEncoding{UTF-8}
-  %\VignetteEngine{knitr::rmarkdown}
 ---
 
 ```{r setup, include = FALSE}
@@ -320,10 +315,10 @@ the merge. Now you can delete the `new_filtering` branch.
 
 ```{r git_merge, eval=T, echo=FALSE, results='hide'}
 # check out main (the git hooks update the data links)
-system2("git", args = c("checkout main"))
+system2("git", args = c("checkout", "main"))
 
 # merge the branch into main
-system2("git", args = c("merge new_filtering"))
+system2("git", args = c("merge", "new_filtering"))
 
 # we are on main, which now has the new version of the data
 git2r::is_head(git2r::branches()$main)

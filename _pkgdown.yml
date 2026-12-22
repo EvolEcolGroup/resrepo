@@ -3,3 +3,11 @@ template:
   bootstrap: 5
 development:
   mode: auto
+
+articles:
+- title: Guides
+  navbar: ~
+  contents:
+  - articles/workflow
+  - articles/data_versioning
+  - articles/sharing_resrepo
