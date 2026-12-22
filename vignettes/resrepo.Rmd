@@ -43,8 +43,10 @@ collaborators), see the **Articles** menu on the package website at
 
 ## Initialise a repository
 
-Start inside an initialised Git repository and run `init_resrepo()` to populate
-the template directories and `.gitignore` (and commit them cleanly):
+To get the above mentioned *standard repository template*,
+start inside an initialised Git repository and run `init_resrepo()`. 
+This automatically populates your repository with the template 
+directories and `.gitignore` (and commits them cleanly):
 
 ```{r init}
 library(resrepo)
@@ -55,9 +57,9 @@ fs::dir_tree()
 ## Refer to files from any script
 
 Use `path_resrepo()` to build paths relative to the repository root regardless
-of the current working directory. Short prefixes such as `d/r/` (`data/raw/`),
-`d/i/` (`data/intermediate/`), `c/` (`code/`), and `r/` (`results/`) are also
-supported:
+of the current working directory. The first- and second-level directories can be 
+shortened to their first letter:
+`r/cleaning` becomes `results/cleaning`, and `d/i/` becomes `data/intermediate/`.
 
 ```{r paths}
 raw_file <- path_resrepo("data/raw/original/tux_measurements.csv")
@@ -104,6 +106,37 @@ version_add(
 )
 get_versions_in_use()
 ```
+
+Each data version belongs to a Git branch, so switching branch also switches
+the data:
+
+```{r switch}
+system2("git", c("checkout", "main"))
+get_versions_in_use()
+```
+
+## Link the data after cloning
+
+`versions/` is ignored by Git, so a cloned repository knows which data versions
+it needs, but does not contain them:
+
+```
+from Git:         code/ + data/version_meta/  (names of the versions in use)
+shared folder:    versions/                   (the data themselves)
+version_relink(): data/raw          -> versions/starting/raw
+                  data/intermediate -> versions/initial/intermediate
+```
+
+Get a copy of the `versions/` folder from your collaborators (e.g. through
+cloud-synced storage), and link it by giving the path of the folder that holds
+it:
+
+```{r relink, eval = FALSE}
+version_relink(resources_path = "path/to/shared_folder")
+```
+
+Use it in the same way if you move `versions/` to another place, or to repair
+broken links. 
 
 Use `version_doctor()` at any time to verify that metadata, symlinks,
 `.gitignore`, and Git hooks are healthy:
